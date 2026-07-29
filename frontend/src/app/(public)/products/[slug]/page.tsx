@@ -6,6 +6,7 @@ import Link from "next/link";
 import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
 import { Button } from "@/components/ui/button";
+import FavoriteButton from "@/components/product/FavoriteButton";
 import productService, { type ProductResponse } from "@/services/product.service";
 import { ACCESS_TYPE_LABELS, PRODUCT_TYPE_LABELS } from "@/constants";
 import { getMediaUrl, formatPrice } from "@/lib/media";
@@ -330,6 +331,9 @@ export default function ProductDetailPage() {
                       </>
                     )}
                   </Button>
+
+                  {/* Favorite Button */}
+                  <FavoriteButton productId={product.id} className="absolute top-4 right-4" />
 
                   {/* Trust indicators */}
                   <div className="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
