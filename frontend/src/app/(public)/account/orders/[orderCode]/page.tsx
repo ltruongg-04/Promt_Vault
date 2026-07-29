@@ -7,6 +7,7 @@ import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
 import { Button } from "@/components/ui/button";
 import orderService, { type OrderResponse } from "@/services/order.service";
+import paymentService from "@/services/payment.service";
 import {
   ArrowLeft,
   ShoppingBag,
@@ -173,9 +174,20 @@ export default function OrderDetailPage() {
                 Hủy đơn hàng
               </Button>
             )}
-            {order.status === "WAITING_PAYMENT" && (
-              <Button className="rounded-xl bg-blue-600 hover:bg-blue-700 text-white gap-2">
-                <CreditCard className="h-4 w-4" /> Thanh toán
+            {(order.status === "PENDING" || order.status === "WAITING_PAYMENT") && order.totalAmount > 0 && (
+              <Button
+                onClick={async () => {
+                  try {
+                    const url = await paymentService.createVnPayPayment(order.id);
+                    window.location.href = url;
+                  } catch (err) {
+                    console.error("Payment error:", err);
+                    alert("Không thể tạo thanh toán. Vui lòng thử lại.");
+                  }
+                }}
+                className="rounded-xl bg-blue-600 hover:bg-blue-700 text-white gap-2"
+              >
+                <CreditCard className="h-4 w-4" /> Thanh toán VNPay
               </Button>
             )}
           </div>

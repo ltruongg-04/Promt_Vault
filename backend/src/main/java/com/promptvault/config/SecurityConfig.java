@@ -41,6 +41,9 @@ public class SecurityConfig {
                 .requestMatchers("/api/v1/public/**").permitAll()
                 .requestMatchers("/swagger-ui/**", "/api-docs/**", "/swagger-ui.html").permitAll()
                 .requestMatchers("/uploads/**").permitAll()
+                // VNPay callback endpoints (called by VNPay server)
+                .requestMatchers("/api/v1/payments/vnpay/callback").permitAll()
+                .requestMatchers("/api/v1/payments/vnpay/ipn").permitAll()
                 // Admin endpoints
                 .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                 // User endpoints — require authentication

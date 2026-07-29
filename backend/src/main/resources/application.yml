@@ -106,3 +106,14 @@ logging:
     com.promptvault: DEBUG
     org.springframework.security: DEBUG
     org.hibernate.SQL: WARN
+
+# ========================
+# VNPay Configuration (Sandbox)
+# ========================
+vnpay:
+  tmn-code: ${VNPAY_TMN_CODE:VNPAY_SANDBOX}
+  hash-secret: ${VNPAY_HASH_SECRET:VNPAY_SANDBOX_SECRET}
+  pay-url: ${VNPAY_PAY_URL:https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}
+  return-url: ${VNPAY_RETURN_URL:http://localhost:3000/payment/result}
+  api-url: ${VNPAY_API_URL:https://sandbox.vnpayment.vn/merchant_webapi/api/transaction}
+
