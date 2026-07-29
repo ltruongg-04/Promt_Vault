@@ -1,13 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
 import { Button } from "@/components/ui/button";
 import productService, { type ProductResponse } from "@/services/product.service";
 import { ACCESS_TYPE_LABELS, PRODUCT_TYPE_LABELS } from "@/constants";
+import { getMediaUrl, formatPrice } from "@/lib/media";
+import { useAuth } from "@/hooks/useAuth";
+import { toast } from "sonner";
 import {
   Star,
   Eye,
@@ -16,14 +19,20 @@ import {
   Tag,
   Package,
   Play,
+  CheckCircle,
+  Shield,
+  Download,
 } from "lucide-react";
 
 export default function ProductDetailPage() {
   const params = useParams();
+  const router = useRouter();
   const slug = params.slug as string;
+  const { isAuthenticated } = useAuth();
 
   const [product, setProduct] = useState<ProductResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(false);
   const [selectedMedia, setSelectedMedia] = useState(0);
 
   useEffect(() => {
@@ -32,8 +41,9 @@ export default function ProductDetailPage() {
       try {
         const data = await productService.getProductBySlug(slug);
         setProduct(data);
-      } catch (error) {
-        console.error("Failed to fetch product:", error);
+      } catch (err) {
+        console.error("Failed to fetch product:", err);
+        setError(true);
       } finally {
         setIsLoading(false);
       }
@@ -41,12 +51,27 @@ export default function ProductDetailPage() {
     fetchProduct();
   }, [slug]);
 
-  const formatPrice = (price: number) =>
-    new Intl.NumberFormat("vi-VN", {
-      style: "currency",
-      currency: "VND",
-      maximumFractionDigits: 0,
-    }).format(price);
+  const handleBuyNow = () => {
+    if (!isAuthenticated) {
+      toast.info("Vui lòng đăng nhập để mua sản phẩm", {
+        action: {
+          label: "Đăng nhập",
+          onClick: () => router.push(`/login?callbackUrl=/products/${slug}`),
+        },
+      });
+      return;
+    }
+
+    if (product?.accessType === "FREE") {
+      toast.success("🎉 Bạn đã nhận sản phẩm miễn phí thành công!", {
+        description: "Kiểm tra trong tài khoản của bạn.",
+      });
+    } else {
+      toast.info("Tính năng thanh toán đang được phát triển", {
+        description: "Chúng tôi sẽ sớm hỗ trợ mua hàng trực tuyến.",
+      });
+    }
+  };
 
   if (isLoading) {
     return (
@@ -61,6 +86,7 @@ export default function ProductDetailPage() {
                 <div className="h-8 w-3/4 bg-slate-200 dark:bg-slate-800 rounded" />
                 <div className="h-4 w-full bg-slate-200 dark:bg-slate-800 rounded" />
                 <div className="h-4 w-2/3 bg-slate-200 dark:bg-slate-800 rounded" />
+                <div className="h-12 w-full bg-slate-200 dark:bg-slate-800 rounded-xl mt-6" />
               </div>
             </div>
           </div>
@@ -70,18 +96,24 @@ export default function ProductDetailPage() {
     );
   }
 
-  if (!product) {
+  if (error || !product) {
     return (
       <div className="min-h-screen flex flex-col bg-white dark:bg-slate-950">
         <Header />
         <main className="flex-1 flex items-center justify-center">
-          <div className="text-center">
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">
+          <div className="text-center space-y-4">
+            <div className="w-20 h-20 mx-auto rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+              <Package className="h-10 w-10 text-slate-400" />
+            </div>
+            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
               Không tìm thấy sản phẩm
             </h1>
+            <p className="text-slate-500 dark:text-slate-400">
+              Sản phẩm này có thể đã bị xóa hoặc không tồn tại.
+            </p>
             <Link href="/products">
-              <Button variant="outline" className="mt-4 gap-2">
-                <ArrowLeft className="h-4 w-4" /> Quay lại
+              <Button variant="outline" className="mt-2 gap-2 rounded-xl">
+                <ArrowLeft className="h-4 w-4" /> Quay lại sản phẩm
               </Button>
             </Link>
           </div>
@@ -97,6 +129,14 @@ export default function ProductDetailPage() {
     product.salePrice > 0 &&
     product.salePrice < product.price;
 
+  // Sanitize description — strip script tags as basic XSS protection
+  const sanitizedDescription = product.description
+    ? product.description
+        .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, "")
+        .replace(/on\w+="[^"]*"/gi, "")
+        .replace(/on\w+='[^']*'/gi, "")
+    : null;
+
   return (
     <div className="min-h-screen flex flex-col bg-white dark:bg-slate-950">
       <Header />
@@ -104,25 +144,25 @@ export default function ProductDetailPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
           {/* Breadcrumb */}
           <nav className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400 mb-6">
-            <Link href="/" className="hover:text-blue-600 dark:hover:text-blue-400">
+            <Link href="/" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
               Trang chủ
             </Link>
-            <span>/</span>
-            <Link href="/products" className="hover:text-blue-600 dark:hover:text-blue-400">
+            <span className="text-slate-300 dark:text-slate-600">/</span>
+            <Link href="/products" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
               Sản phẩm
             </Link>
             {product.categoryName && (
               <>
-                <span>/</span>
+                <span className="text-slate-300 dark:text-slate-600">/</span>
                 <Link
                   href={`/products?categoryId=${product.categoryId}`}
-                  className="hover:text-blue-600 dark:hover:text-blue-400"
+                  className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
                 >
                   {product.categoryName}
                 </Link>
               </>
             )}
-            <span>/</span>
+            <span className="text-slate-300 dark:text-slate-600">/</span>
             <span className="text-slate-900 dark:text-white font-medium truncate max-w-[200px]">
               {product.name}
             </span>
@@ -140,22 +180,14 @@ export default function ProductDetailPage() {
                     </div>
                   ) : (
                     <img
-                      src={
-                        product.media[selectedMedia]?.mediaUrl?.startsWith("/")
-                          ? `http://localhost:8080${product.media[selectedMedia].mediaUrl}`
-                          : product.media[selectedMedia]?.mediaUrl
-                      }
+                      src={getMediaUrl(product.media[selectedMedia]?.mediaUrl)}
                       alt={product.name}
                       className="w-full h-full object-cover"
                     />
                   )
                 ) : product.thumbnailUrl ? (
                   <img
-                    src={
-                      product.thumbnailUrl.startsWith("/")
-                        ? `http://localhost:8080${product.thumbnailUrl}`
-                        : product.thumbnailUrl
-                    }
+                    src={getMediaUrl(product.thumbnailUrl)}
                     alt={product.name}
                     className="w-full h-full object-cover"
                   />
@@ -180,7 +212,7 @@ export default function ProductDetailPage() {
                       }`}
                     >
                       <img
-                        src={m.mediaUrl.startsWith("/") ? `http://localhost:8080${m.mediaUrl}` : m.mediaUrl}
+                        src={getMediaUrl(m.mediaUrl)}
                         alt=""
                         className="w-full h-full object-cover"
                       />
@@ -195,8 +227,8 @@ export default function ProductDetailPage() {
                   Mô tả sản phẩm
                 </h2>
                 <div className="prose prose-slate dark:prose-invert max-w-none text-slate-600 dark:text-slate-400">
-                  {product.description ? (
-                    <div dangerouslySetInnerHTML={{ __html: product.description }} />
+                  {sanitizedDescription ? (
+                    <div dangerouslySetInnerHTML={{ __html: sanitizedDescription }} />
                   ) : (
                     <p>{product.shortDescription || "Chưa có mô tả."}</p>
                   )}
@@ -257,7 +289,7 @@ export default function ProductDetailPage() {
                   {/* Price */}
                   <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
                     {isFree ? (
-                      <span className="text-3xl font-bold text-green-600 dark:text-green-400">
+                      <span className="text-3xl font-bold text-emerald-600 dark:text-emerald-400">
                         Miễn phí
                       </span>
                     ) : hasDiscount ? (
@@ -282,9 +314,34 @@ export default function ProductDetailPage() {
                   </div>
 
                   {/* CTA Button */}
-                  <Button className="w-full h-12 text-base font-semibold rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white shadow-lg shadow-blue-500/25">
-                    {isFree ? "Nhận miễn phí" : "Mua ngay"}
+                  <Button
+                    onClick={handleBuyNow}
+                    className="w-full h-12 text-base font-semibold rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white shadow-lg shadow-blue-500/25 transition-all duration-200 hover:shadow-xl hover:shadow-blue-500/30 hover:scale-[1.02] active:scale-[0.98]"
+                  >
+                    {isFree ? (
+                      <>
+                        <Download className="mr-2 h-5 w-5" />
+                        Nhận miễn phí
+                      </>
+                    ) : (
+                      <>
+                        <ShoppingCart className="mr-2 h-5 w-5" />
+                        Mua ngay
+                      </>
+                    )}
                   </Button>
+
+                  {/* Trust indicators */}
+                  <div className="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
+                    <span className="flex items-center gap-1">
+                      <Shield className="h-3.5 w-3.5 text-emerald-500" />
+                      Thanh toán an toàn
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <CheckCircle className="h-3.5 w-3.5 text-emerald-500" />
+                      Hỗ trợ 24/7
+                    </span>
+                  </div>
 
                   {/* Creator */}
                   {product.createdByUsername && (

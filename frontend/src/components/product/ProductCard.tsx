@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Star, Eye } from "lucide-react";
 import { ACCESS_TYPE_LABELS, PRODUCT_TYPE_LABELS } from "@/constants";
+import { getMediaUrl, formatPrice } from "@/lib/media";
 import type { ProductResponse } from "@/services/product.service";
 
 interface ProductCardProps {
@@ -14,12 +15,9 @@ export default function ProductCard({ product }: ProductCardProps) {
     product.salePrice > 0 &&
     product.salePrice < product.price;
 
-  const formatPrice = (price: number) =>
-    new Intl.NumberFormat("vi-VN", {
-      style: "currency",
-      currency: "VND",
-      maximumFractionDigits: 0,
-    }).format(price);
+  const discountPercent = hasDiscount
+    ? Math.round((1 - product.salePrice! / product.price) * 100)
+    : 0;
 
   return (
     <Link href={`/products/${product.slug}`} className="group block">
@@ -28,7 +26,7 @@ export default function ProductCard({ product }: ProductCardProps) {
         <div className="relative aspect-video bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-700 overflow-hidden">
           {product.thumbnailUrl ? (
             <img
-              src={product.thumbnailUrl.startsWith("/") ? `http://localhost:8080${product.thumbnailUrl}` : product.thumbnailUrl}
+              src={getMediaUrl(product.thumbnailUrl)}
               alt={product.name}
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
             />
@@ -49,8 +47,16 @@ export default function ProductCard({ product }: ProductCardProps) {
 
           {isFree && (
             <div className="absolute top-3 right-3">
-              <span className="px-2.5 py-1 text-xs font-bold rounded-full bg-green-500 text-white">
+              <span className="px-2.5 py-1 text-xs font-bold rounded-full bg-emerald-500 text-white shadow-lg shadow-emerald-500/25">
                 {ACCESS_TYPE_LABELS["FREE"]}
+              </span>
+            </div>
+          )}
+
+          {!isFree && hasDiscount && (
+            <div className="absolute top-3 right-3">
+              <span className="px-2.5 py-1 text-xs font-bold rounded-full bg-red-500 text-white shadow-lg shadow-red-500/25">
+                -{discountPercent}%
               </span>
             </div>
           )}
@@ -96,7 +102,7 @@ export default function ProductCard({ product }: ProductCardProps) {
             {/* Price */}
             <div>
               {isFree ? (
-                <span className="text-lg font-bold text-green-600 dark:text-green-400">
+                <span className="text-lg font-bold text-emerald-600 dark:text-emerald-400">
                   {ACCESS_TYPE_LABELS["FREE"]}
                 </span>
               ) : hasDiscount ? (
