@@ -1,51 +1,120 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Header from "@/components/common/Header";
 import Footer from "@/components/common/Footer";
 import { Button } from "@/components/ui/button";
-import { BookOpen, Bell, ArrowRight } from "lucide-react";
+import api from "@/services/api";
+import { getMediaUrl } from "@/lib/media";
+import { BookOpen, ChevronLeft, ChevronRight, Eye, Clock } from "lucide-react";
+
+interface Article {
+  id: number;
+  title: string;
+  slug: string;
+  summary: string;
+  thumbnailUrl: string;
+  authorName: string;
+  viewCount: number;
+  publishedAt: string;
+}
+
+const formatDate = (d: string) =>
+  new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "long", year: "numeric" }).format(new Date(d));
 
 export default function BlogPage() {
+  const [articles, setArticles] = useState<Article[]>([]);
+  const [page, setPage] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const fetch = async () => {
+      setIsLoading(true);
+      try {
+        const { data } = await api.get(`/public/articles?page=${page}&size=9`);
+        setArticles(data.content);
+        setTotalPages(data.totalPages);
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetch();
+  }, [page]);
+
   return (
     <div className="min-h-screen flex flex-col bg-white dark:bg-slate-950">
       <Header />
-      <main className="flex-1 flex items-center justify-center">
-        <div className="mx-auto max-w-lg px-4 text-center space-y-6 py-20">
-          {/* Icon */}
-          <div className="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br from-purple-100 to-pink-100 dark:from-purple-900/30 dark:to-pink-900/30 flex items-center justify-center">
-            <BookOpen className="h-10 w-10 text-purple-600 dark:text-purple-400" />
+      <main className="flex-1">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-12">
+          <div className="text-center mb-10">
+            <h1 className="text-3xl font-bold text-slate-900 dark:text-white flex items-center justify-center gap-3">
+              <BookOpen className="h-8 w-8 text-blue-600" /> Blog
+            </h1>
+            <p className="text-slate-500 dark:text-slate-400 mt-2">
+              Chia sẻ kiến thức về AI, Prompt Engineering và công nghệ
+            </p>
           </div>
 
-          {/* Title */}
-          <h1 className="text-3xl font-bold text-slate-900 dark:text-white">
-            Blog sắp ra mắt
-          </h1>
+          {isLoading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {[...Array(6)].map((_, i) => (
+                <div key={i} className="h-80 bg-slate-200 dark:bg-slate-800 rounded-2xl animate-pulse" />
+              ))}
+            </div>
+          ) : articles.length > 0 ? (
+            <>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {articles.map((a) => (
+                  <Link key={a.id} href={`/blog/${a.slug}`}>
+                    <article className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden hover:shadow-lg hover:border-blue-300 dark:hover:border-blue-700 transition-all group">
+                      <div className="aspect-video bg-slate-100 dark:bg-slate-800 relative overflow-hidden">
+                        {a.thumbnailUrl ? (
+                          <img src={getMediaUrl(a.thumbnailUrl)} alt={a.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                        ) : (
+                          <div className="flex items-center justify-center h-full">
+                            <BookOpen className="h-10 w-10 text-slate-300 dark:text-slate-600" />
+                          </div>
+                        )}
+                      </div>
+                      <div className="p-5 space-y-3">
+                        <h2 className="font-bold text-slate-900 dark:text-white line-clamp-2 group-hover:text-blue-600 transition-colors">
+                          {a.title}
+                        </h2>
+                        {a.summary && (
+                          <p className="text-sm text-slate-500 dark:text-slate-400 line-clamp-2">{a.summary}</p>
+                        )}
+                        <div className="flex items-center justify-between text-xs text-slate-400">
+                          <span className="flex items-center gap-1"><Clock className="h-3 w-3" /> {a.publishedAt ? formatDate(a.publishedAt) : "—"}</span>
+                          <span className="flex items-center gap-1"><Eye className="h-3 w-3" /> {a.viewCount}</span>
+                        </div>
+                      </div>
+                    </article>
+                  </Link>
+                ))}
+              </div>
 
-          {/* Description */}
-          <p className="text-slate-500 dark:text-slate-400 leading-relaxed">
-            Chúng tôi đang chuẩn bị những bài viết chất lượng về xu hướng AI,
-            hướng dẫn sử dụng công cụ, và tips & tricks để tối ưu workflow của bạn.
-          </p>
-
-          {/* Visual placeholder */}
-          <div className="grid grid-cols-3 gap-3 py-4">
-            <div className="aspect-[4/3] rounded-xl bg-gradient-to-br from-blue-100 to-purple-100 dark:from-blue-900/20 dark:to-purple-900/20 animate-pulse" />
-            <div className="aspect-[4/3] rounded-xl bg-gradient-to-br from-purple-100 to-pink-100 dark:from-purple-900/20 dark:to-pink-900/20 animate-pulse [animation-delay:0.5s]" />
-            <div className="aspect-[4/3] rounded-xl bg-gradient-to-br from-pink-100 to-orange-100 dark:from-pink-900/20 dark:to-orange-900/20 animate-pulse [animation-delay:1s]" />
-          </div>
-
-          {/* CTA */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-            <Link href="/products">
-              <Button className="rounded-xl gap-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white">
-                Khám phá sản phẩm <ArrowRight className="h-4 w-4" />
-              </Button>
-            </Link>
-          </div>
-
-          <p className="text-xs text-slate-400 dark:text-slate-500 flex items-center justify-center gap-1.5">
-            <Bell className="h-3.5 w-3.5" />
-            Đăng ký tài khoản để nhận thông báo khi có bài viết mới
-          </p>
+              {totalPages > 1 && (
+                <div className="flex items-center justify-center gap-2 mt-10">
+                  <Button variant="outline" size="sm" disabled={page === 0} onClick={() => setPage(page - 1)} className="rounded-xl">
+                    <ChevronLeft className="h-4 w-4" />
+                  </Button>
+                  <span className="text-sm text-slate-500">Trang {page + 1} / {totalPages}</span>
+                  <Button variant="outline" size="sm" disabled={page >= totalPages - 1} onClick={() => setPage(page + 1)} className="rounded-xl">
+                    <ChevronRight className="h-4 w-4" />
+                  </Button>
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="text-center py-20">
+              <BookOpen className="h-12 w-12 text-slate-300 dark:text-slate-600 mx-auto mb-4" />
+              <p className="text-lg text-slate-500 dark:text-slate-400">Chưa có bài viết nào.</p>
+            </div>
+          )}
         </div>
       </main>
       <Footer />
