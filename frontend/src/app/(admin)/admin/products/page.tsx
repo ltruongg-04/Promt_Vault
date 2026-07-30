@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import productService, { type ProductResponse, type PageResponse } from "@/services/product.service";
 import { PRODUCT_TYPE_LABELS, ACCESS_TYPE_LABELS } from "@/constants";
+import { getMediaUrl, formatPrice } from "@/lib/media";
 import {
   Plus,
   Search,
@@ -189,7 +190,7 @@ export default function AdminProductsPage() {
                           <div className="w-12 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 overflow-hidden shrink-0">
                             {product.thumbnailUrl ? (
                               <img
-                                src={product.thumbnailUrl.startsWith("/") ? `http://localhost:8080${product.thumbnailUrl}` : product.thumbnailUrl}
+                                src={getMediaUrl(product.thumbnailUrl)}
                                 alt=""
                                 className="w-full h-full object-cover"
                               />

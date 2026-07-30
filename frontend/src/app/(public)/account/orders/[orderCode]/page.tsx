@@ -105,7 +105,7 @@ export default function OrderDetailPage() {
           </Link>
 
           {/* Order header */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4">
+          <div className="rounded-2xl border border-white/[0.06] bg-[oklch(0.15_0.025_280)] p-6 space-y-4">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <div>
                 <h1 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
@@ -121,7 +121,7 @@ export default function OrderDetailPage() {
           </div>
 
           {/* Items */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+          <div className="rounded-2xl border border-white/[0.06] bg-[oklch(0.15_0.025_280)] overflow-hidden">
             <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800">
               <h2 className="font-semibold text-slate-900 dark:text-white flex items-center gap-2">
                 <Package className="h-4 w-4" /> Sản phẩm

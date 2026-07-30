@@ -87,6 +87,25 @@ public class Product extends BaseEntity {
     @Builder.Default
     private Integer reviewCount = 0;
 
+    @Column(name = "benefits", columnDefinition = "TEXT")
+    private String benefits; // JSON array string, e.g. ["File gốc", "Hướng dẫn chi tiết"]
+
+    @Column(name = "warranty_days", nullable = false)
+    @Builder.Default
+    private Integer warrantyDays = 15;
+
+    @Column(name = "workflow_steps", columnDefinition = "TEXT")
+    private String workflowSteps; // JSON array, e.g. ["Bước 1: Upload ảnh","Bước 2: Chạy workflow"]
+
+    @Column(name = "input_requirements", columnDefinition = "TEXT")
+    private String inputRequirements; // JSON array, e.g. ["Ảnh người mẫu 1024x1024","Ảnh sản phẩm PNG"]
+
+    @Column(name = "output_formats", columnDefinition = "TEXT")
+    private String outputFormats; // JSON array, e.g. ["6 video MP4 4K","Ảnh PNG transparent"]
+
+    @Column(name = "ai_tools_used", columnDefinition = "TEXT")
+    private String aiToolsUsed; // JSON array, e.g. ["ComfyUI","Stable Diffusion","Runway"]
+
     // Relationships
 
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)

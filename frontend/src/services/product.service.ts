@@ -41,6 +41,13 @@ export interface ProductResponse {
   soldCount: number;
   rating: number;
   reviewCount: number;
+  benefits?: string[];
+  warrantyDays?: number;
+  // Workflow-specific
+  workflowSteps?: string[];
+  inputRequirements?: string[];
+  outputFormats?: string[];
+  aiToolsUsed?: string[];
   categoryId?: number;
   categoryName?: string;
   categorySlug?: string;

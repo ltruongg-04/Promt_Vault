@@ -1,6 +1,8 @@
 package com.promptvault.dto.response;
 
 import com.promptvault.entity.Product;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -8,6 +10,7 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -35,6 +38,14 @@ public class ProductResponse {
     private Integer soldCount;
     private BigDecimal rating;
     private Integer reviewCount;
+    private List<String> benefits;
+    private Integer warrantyDays;
+
+    // Workflow-specific fields
+    private List<String> workflowSteps;
+    private List<String> inputRequirements;
+    private List<String> outputFormats;
+    private List<String> aiToolsUsed;
 
     // Category
     private Long categoryId;
@@ -161,6 +172,12 @@ public class ProductResponse {
                 .soldCount(product.getSoldCount())
                 .rating(product.getRating())
                 .reviewCount(product.getReviewCount())
+                .benefits(parseJsonList(product.getBenefits()))
+                .warrantyDays(product.getWarrantyDays())
+                .workflowSteps(parseJsonList(product.getWorkflowSteps()))
+                .inputRequirements(parseJsonList(product.getInputRequirements()))
+                .outputFormats(parseJsonList(product.getOutputFormats()))
+                .aiToolsUsed(parseJsonList(product.getAiToolsUsed()))
                 .createdAt(product.getCreatedAt())
                 .updatedAt(product.getUpdatedAt());
 
@@ -182,5 +199,18 @@ public class ProductResponse {
         }
 
         return builder;
+    }
+
+    private static final ObjectMapper objectMapper = new ObjectMapper();
+
+    private static List<String> parseJsonList(String json) {
+        if (json == null || json.isBlank()) {
+            return Collections.emptyList();
+        }
+        try {
+            return objectMapper.readValue(json, new TypeReference<List<String>>() {});
+        } catch (Exception e) {
+            return Collections.emptyList();
+        }
     }
 }

@@ -134,7 +134,7 @@ function ProductsContent() {
                   <select
                     value={categoryId}
                     onChange={(e) => updateFilter("categoryId", e.target.value)}
-                    className="w-full h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white px-3 text-sm"
+                    className="w-full h-10 rounded-xl border border-white/10 bg-[oklch(0.18_0.02_280)] text-slate-200 px-3 text-sm"
                   >
                     <option value="">Tất cả</option>
                     {categories.map((cat) => (
@@ -153,7 +153,7 @@ function ProductsContent() {
                   <select
                     value={productType}
                     onChange={(e) => updateFilter("productType", e.target.value)}
-                    className="w-full h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white px-3 text-sm"
+                    className="w-full h-10 rounded-xl border border-white/10 bg-[oklch(0.18_0.02_280)] text-slate-200 px-3 text-sm"
                   >
                     <option value="">Tất cả</option>
                     {Object.entries(PRODUCT_TYPE_LABELS).map(([key, label]) => (
@@ -170,7 +170,7 @@ function ProductsContent() {
                   <select
                     value={accessType}
                     onChange={(e) => updateFilter("accessType", e.target.value)}
-                    className="w-full h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white px-3 text-sm"
+                    className="w-full h-10 rounded-xl border border-white/10 bg-[oklch(0.18_0.02_280)] text-slate-200 px-3 text-sm"
                   >
                     <option value="">Tất cả</option>
                     {Object.entries(ACCESS_TYPE_LABELS).map(([key, label]) => (

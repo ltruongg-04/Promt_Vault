@@ -111,7 +111,7 @@ export default function LibraryProductPage() {
           </Link>
 
           {/* Product info */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4">
+          <div className="rounded-2xl border border-white/[0.06] bg-[oklch(0.15_0.025_280)] p-6 space-y-4">
             <div className="flex items-start gap-4">
               {product?.thumbnailUrl ? (
                 <img
@@ -155,7 +155,7 @@ export default function LibraryProductPage() {
           </div>
 
           {/* Resources */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+          <div className="rounded-2xl border border-white/[0.06] bg-[oklch(0.15_0.025_280)] overflow-hidden">
             <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800">
               <h2 className="font-semibold text-slate-900 dark:text-white flex items-center gap-2">
                 <Download className="h-4 w-4 text-purple-600" />

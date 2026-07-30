@@ -69,7 +69,7 @@ export default function BlogPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {articles.map((a) => (
                   <Link key={a.id} href={`/blog/${a.slug}`}>
-                    <article className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden hover:shadow-lg hover:border-blue-300 dark:hover:border-blue-700 transition-all group">
+                    <article className="rounded-2xl border border-white/[0.06] bg-[oklch(0.15_0.025_280)] overflow-hidden hover:shadow-lg hover:border-violet-500/20 transition-all group">
                       <div className="aspect-video bg-slate-100 dark:bg-slate-800 relative overflow-hidden">
                         {a.thumbnailUrl ? (
                           <img src={getMediaUrl(a.thumbnailUrl)} alt={a.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />

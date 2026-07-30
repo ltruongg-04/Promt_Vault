@@ -108,7 +108,7 @@ export default function OrdersPage() {
                 return (
                   <div
                     key={order.id}
-                    className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden hover:shadow-lg transition-shadow"
+                    className="rounded-2xl border border-white/[0.06] bg-[oklch(0.15_0.025_280)] overflow-hidden hover:shadow-lg transition-shadow"
                   >
                     {/* Header */}
                     <div className="flex items-center justify-between px-5 py-3 bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800">

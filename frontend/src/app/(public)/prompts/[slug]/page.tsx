@@ -7,6 +7,7 @@ import PublicLayout from "@/components/common/PublicLayout";
 import { Button } from "@/components/ui/button";
 import promptService, { type PromptResponse } from "@/services/prompt.service";
 import { PROMPT_TYPE_LABELS } from "@/constants";
+import { getMediaUrl } from "@/lib/media";
 import {
   Copy,
   Check,
@@ -145,7 +146,7 @@ export default function PromptDetailPage() {
           {prompt.thumbnailUrl && (
             <div className="mb-8 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800">
               <img
-                src={prompt.thumbnailUrl.startsWith("/") ? `http://localhost:8080${prompt.thumbnailUrl}` : prompt.thumbnailUrl}
+                src={getMediaUrl(prompt.thumbnailUrl)}
                 alt={prompt.title}
                 className="w-full object-cover max-h-[400px]"
               />
@@ -154,8 +155,8 @@ export default function PromptDetailPage() {
 
           {/* Prompt Content */}
           <div className="space-y-6">
-            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 overflow-hidden">
-              <div className="flex items-center justify-between px-5 py-3 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/50">
+            <div className="rounded-2xl border border-white/[0.06] bg-[oklch(0.13_0.02_280)] overflow-hidden">
+              <div className="flex items-center justify-between px-5 py-3 border-b border-white/[0.06] bg-white/[0.03]">
                 <h2 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
                   <Sparkles className="h-4 w-4 text-purple-500" />
                   Prompt
@@ -183,8 +184,8 @@ export default function PromptDetailPage() {
 
             {/* Negative Prompt */}
             {prompt.negativePrompt && (
-              <div className="rounded-2xl border border-red-200 dark:border-red-900/30 bg-red-50/50 dark:bg-red-950/20 overflow-hidden">
-                <div className="flex items-center justify-between px-5 py-3 border-b border-red-200 dark:border-red-900/30 bg-white dark:bg-slate-800/50">
+              <div className="rounded-2xl border border-red-500/20 bg-red-950/20 overflow-hidden">
+                <div className="flex items-center justify-between px-5 py-3 border-b border-red-500/20 bg-white/[0.03]">
                   <h2 className="text-sm font-semibold text-red-700 dark:text-red-400">
                     Negative Prompt
                   </h2>

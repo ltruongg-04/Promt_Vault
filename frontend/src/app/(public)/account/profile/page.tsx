@@ -106,7 +106,7 @@ export default function ProfilePage() {
 
               {/* Form */}
               <form onSubmit={handleSave} className="space-y-6">
-                <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4">
+                <div className="rounded-2xl border border-white/[0.06] bg-[oklch(0.15_0.025_280)] p-6 space-y-4">
                   <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
                     Chỉnh sửa thông tin
                   </h2>
