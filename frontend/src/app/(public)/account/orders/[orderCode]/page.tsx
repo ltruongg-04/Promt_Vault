@@ -3,8 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import Header from "@/components/common/Header";
-import Footer from "@/components/common/Footer";
+import PublicLayout from "@/components/common/PublicLayout";
 import { Button } from "@/components/ui/button";
 import orderService, { type OrderResponse } from "@/services/order.service";
 import paymentService from "@/services/payment.service";
@@ -61,23 +60,22 @@ export default function OrderDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex flex-col bg-white dark:bg-slate-950">
-        <Header />
+      <PublicLayout>
+        
         <main className="flex-1 mx-auto max-w-3xl px-4 py-8">
           <div className="animate-pulse space-y-4">
             <div className="h-8 w-48 bg-slate-200 dark:bg-slate-800 rounded" />
             <div className="h-64 bg-slate-200 dark:bg-slate-800 rounded-2xl" />
           </div>
         </main>
-        <Footer />
-      </div>
+    </PublicLayout>
     );
   }
 
   if (!order) {
     return (
-      <div className="min-h-screen flex flex-col bg-white dark:bg-slate-950">
-        <Header />
+      <PublicLayout>
+        
         <main className="flex-1 flex items-center justify-center">
           <div className="text-center">
             <ShoppingBag className="h-12 w-12 text-slate-300 mx-auto mb-3" />
@@ -87,8 +85,7 @@ export default function OrderDetailPage() {
             </Link>
           </div>
         </main>
-        <Footer />
-      </div>
+    </PublicLayout>
     );
   }
 
@@ -96,8 +93,8 @@ export default function OrderDetailPage() {
   const canCancel = order.status === "PENDING" || order.status === "WAITING_PAYMENT";
 
   return (
-    <div className="min-h-screen flex flex-col bg-white dark:bg-slate-950">
-      <Header />
+    <PublicLayout>
+      
       <main className="flex-1">
         <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-8 space-y-6">
           {/* Back */}
@@ -193,7 +190,6 @@ export default function OrderDetailPage() {
           </div>
         </div>
       </main>
-      <Footer />
-    </div>
+    </PublicLayout>
   );
 }

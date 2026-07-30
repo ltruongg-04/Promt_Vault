@@ -30,9 +30,9 @@ public class ReviewResponse {
                 .productName(review.getProduct().getName())
                 .userId(review.getUser().getId())
                 .username(review.getUser().getUsername())
-                .rating(review.getRating())
+                .rating(review.getRating().intValue())
                 .comment(review.getComment())
-                .status(review.getStatus())
+                .status(review.getStatus().name())
                 .createdAt(review.getCreatedAt())
                 .build();
     }

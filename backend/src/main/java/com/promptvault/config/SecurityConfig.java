@@ -1,6 +1,7 @@
 package com.promptvault.config;
 
 import com.promptvault.security.JwtAuthenticationFilter;
+import com.promptvault.security.ResourceAccessFilter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -25,6 +26,7 @@ public class SecurityConfig {
 
     private final CorsConfigurationSource corsConfigurationSource;
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
+    private final ResourceAccessFilter resourceAccessFilter;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -33,29 +35,45 @@ public class SecurityConfig {
             .csrf(AbstractHttpConfigurer::disable)
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                // Public endpoints
+                // ========================================
+                // Public endpoints (no authentication)
+                // ORDER MATTERS: More specific patterns MUST come before general patterns.
+                // ========================================
                 .requestMatchers("/api/v1/auth/register").permitAll()
                 .requestMatchers("/api/v1/auth/login").permitAll()
                 .requestMatchers("/api/v1/auth/refresh").permitAll()
                 .requestMatchers("/api/v1/auth/logout").permitAll()
                 .requestMatchers("/api/v1/public/**").permitAll()
                 .requestMatchers("/swagger-ui/**", "/api-docs/**", "/swagger-ui.html").permitAll()
+
+                // Static uploads — images/videos are public, files are protected by ResourceAccessFilter
                 .requestMatchers("/uploads/**").permitAll()
-                // VNPay callback endpoints (called by VNPay server)
+
+                // VNPay callback endpoints (called by VNPay server, NOT by authenticated user)
+                // IMPORTANT: These MUST be before "/api/v1/payments/**".authenticated()
                 .requestMatchers("/api/v1/payments/vnpay/callback").permitAll()
                 .requestMatchers("/api/v1/payments/vnpay/ipn").permitAll()
-                // Admin endpoints
+
+                // ========================================
+                // Admin endpoints — require ADMIN role
+                // ========================================
                 .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
-                // User endpoints — require authentication
+
+                // ========================================
+                // Authenticated endpoints
+                // ========================================
                 .requestMatchers("/api/v1/auth/me").authenticated()
                 .requestMatchers("/api/v1/me/**").authenticated()
                 .requestMatchers("/api/v1/orders/**").authenticated()
                 .requestMatchers("/api/v1/payments/**").authenticated()
+
                 // Everything else requires authentication
                 .anyRequest().authenticated()
             )
             // Add JWT filter before UsernamePasswordAuthenticationFilter
-            .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+            .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+            // Add resource access filter after JWT filter
+            .addFilterAfter(resourceAccessFilter, JwtAuthenticationFilter.class);
 
         return http.build();
     }
@@ -70,4 +88,3 @@ public class SecurityConfig {
         return config.getAuthenticationManager();
     }
 }
-

@@ -1,5 +1,6 @@
 package com.promptvault.entity;
 
+import com.promptvault.enums.ReviewStatus;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -20,13 +21,14 @@ public class Review extends BaseEntity {
     @JoinColumn(name = "product_id", nullable = false)
     private Product product;
 
-    @Column(name = "rating", nullable = false)
-    private Integer rating;
+    @Column(name = "rating", nullable = false, columnDefinition = "TINYINT")
+    private Byte rating;
 
     @Column(name = "comment", columnDefinition = "TEXT")
     private String comment;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
     @Builder.Default
-    private String status = "PENDING";
+    private ReviewStatus status = ReviewStatus.PENDING;
 }

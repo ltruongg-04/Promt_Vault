@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Header from "@/components/common/Header";
-import Footer from "@/components/common/Footer";
+import PublicLayout from "@/components/common/PublicLayout";
 import ProductCard from "@/components/product/ProductCard";
 import { Button } from "@/components/ui/button";
 import userService from "@/services/user.service";
@@ -34,8 +33,8 @@ export default function FavoritesPage() {
   }, [page]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-white dark:bg-slate-950">
-      <Header />
+    <PublicLayout>
+      
       <main className="flex-1">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-8">
           {/* Tabs */}
@@ -117,7 +116,6 @@ export default function FavoritesPage() {
           )}
         </div>
       </main>
-      <Footer />
-    </div>
+    </PublicLayout>
   );
 }

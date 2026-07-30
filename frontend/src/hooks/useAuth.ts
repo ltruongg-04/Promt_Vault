@@ -9,9 +9,24 @@ import type {
 } from "@/services/auth.service";
 
 /**
+ * Helper to set a simple cookie for middleware route protection.
+ * This cookie is NOT the JWT token — it's just a boolean flag.
+ */
+function setAuthCookie(loggedIn: boolean) {
+  if (typeof document !== "undefined") {
+    if (loggedIn) {
+      document.cookie = "isLoggedIn=true; path=/; max-age=2592000; SameSite=Lax";
+    } else {
+      document.cookie = "isLoggedIn=; path=/; max-age=0; SameSite=Lax";
+    }
+  }
+}
+
+/**
  * Hook quản lý auth state.
  * - Tự động kiểm tra session khi mount.
  * - Cung cấp login, register, logout functions.
+ * - Syncs auth cookie for middleware route protection.
  */
 export function useAuth() {
   const { user, isAuthenticated, isLoading, setUser, setLoading, logout: clearAuth } = useAuthStore();
@@ -23,6 +38,7 @@ export function useAuth() {
     const token = localStorage.getItem("accessToken");
     if (!token) {
       setUser(null);
+      setAuthCookie(false);
       return;
     }
 
@@ -42,10 +58,12 @@ export function useAuth() {
           dateOfBirth: userData.dateOfBirth,
         },
       });
+      setAuthCookie(true);
     } catch {
       clearAuth();
+      setAuthCookie(false);
     }
-  }, [setUser, clearAuth]);
+  }, [setUser, clearAuth, setLoading]);
 
   /**
    * Đăng nhập.
@@ -67,6 +85,7 @@ export function useAuth() {
         dateOfBirth: data.user.dateOfBirth,
       },
     });
+    setAuthCookie(true);
     return data;
   }, [setUser]);
 
@@ -90,6 +109,7 @@ export function useAuth() {
         dateOfBirth: data.user.dateOfBirth,
       },
     });
+    setAuthCookie(true);
     return data;
   }, [setUser]);
 
@@ -103,6 +123,7 @@ export function useAuth() {
       // Ignore error — clear local state anyway
     }
     clearAuth();
+    setAuthCookie(false);
   }, [clearAuth]);
 
   // Auto check auth on mount

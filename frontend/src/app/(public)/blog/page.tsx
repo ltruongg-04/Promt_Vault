@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import Header from "@/components/common/Header";
-import Footer from "@/components/common/Footer";
+import PublicLayout from "@/components/common/PublicLayout";
 import { Button } from "@/components/ui/button";
 import api from "@/services/api";
 import { getMediaUrl } from "@/lib/media";
@@ -46,8 +45,8 @@ export default function BlogPage() {
   }, [page]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-white dark:bg-slate-950">
-      <Header />
+    <PublicLayout>
+      
       <main className="flex-1">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-12">
           <div className="text-center mb-10">
@@ -117,7 +116,6 @@ export default function BlogPage() {
           )}
         </div>
       </main>
-      <Footer />
-    </div>
+    </PublicLayout>
   );
 }

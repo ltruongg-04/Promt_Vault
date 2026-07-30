@@ -1,5 +1,6 @@
 package com.promptvault.entity;
 
+import com.promptvault.enums.PromptStatus;
 import com.promptvault.enums.PromptType;
 import jakarta.persistence.*;
 import lombok.*;
@@ -66,8 +67,4 @@ public class Prompt extends BaseEntity {
     )
     @Builder.Default
     private Set<Tag> tags = new HashSet<>();
-
-    public enum PromptStatus {
-        DRAFT, PUBLISHED, HIDDEN
-    }
 }

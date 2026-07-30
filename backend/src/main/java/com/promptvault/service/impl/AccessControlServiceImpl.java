@@ -30,7 +30,7 @@ public class AccessControlServiceImpl implements AccessControlService {
     private final UserProductAccessRepository accessRepository;
     private final ProductRepository productRepository;
 
-    @Value("${jwt.secret:promptvault-super-secret-key-that-is-at-least-256-bits-long-for-hs256}")
+    @Value("${app.presigned-url.secret:${jwt.secret:promptvault-presigned-url-secret-key-for-resource-access}}")
     private String signingKey;
 
     private static final long URL_EXPIRY_MINUTES = 15;

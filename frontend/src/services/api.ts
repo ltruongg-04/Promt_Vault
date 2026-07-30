@@ -49,7 +49,25 @@ const processQueue = (error: AxiosError | null, token: string | null = null) => 
 };
 
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    // Normalize Spring Data VIA_DTO page format to flat format
+    // Backend returns: { content: [...], page: { size, number, totalElements, totalPages } }
+    // Frontend expects: { content: [...], totalElements, totalPages, size, number }
+    const data = response.data;
+    if (data && Array.isArray(data.content) && data.page && typeof data.page.totalElements === "number") {
+      response.data = {
+        content: data.content,
+        totalElements: data.page.totalElements,
+        totalPages: data.page.totalPages,
+        size: data.page.size,
+        number: data.page.number,
+        first: data.page.number === 0,
+        last: data.page.number >= data.page.totalPages - 1,
+        empty: data.content.length === 0,
+      };
+    }
+    return response;
+  },
   async (error: AxiosError) => {
     const originalRequest = error.config as InternalAxiosRequestConfig & {
       _retry?: boolean;

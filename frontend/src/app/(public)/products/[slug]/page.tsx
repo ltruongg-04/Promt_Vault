@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
+import DOMPurify from "dompurify";
 import Link from "next/link";
-import Header from "@/components/common/Header";
-import Footer from "@/components/common/Footer";
+import PublicLayout from "@/components/common/PublicLayout";
 import { Button } from "@/components/ui/button";
 import FavoriteButton from "@/components/product/FavoriteButton";
 import productService, { type ProductResponse } from "@/services/product.service";
@@ -76,51 +76,47 @@ export default function ProductDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex flex-col bg-white dark:bg-slate-950">
-        <Header />
+      <PublicLayout>
         <main className="flex-1 mx-auto max-w-7xl px-4 py-8">
           <div className="animate-pulse space-y-6">
-            <div className="h-6 w-32 bg-slate-200 dark:bg-slate-800 rounded" />
+            <div className="h-6 w-32 bg-white/[0.05] rounded" />
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
-              <div className="aspect-video bg-slate-200 dark:bg-slate-800 rounded-2xl" />
+              <div className="aspect-video bg-white/[0.05] rounded-2xl" />
               <div className="space-y-4">
-                <div className="h-8 w-3/4 bg-slate-200 dark:bg-slate-800 rounded" />
-                <div className="h-4 w-full bg-slate-200 dark:bg-slate-800 rounded" />
-                <div className="h-4 w-2/3 bg-slate-200 dark:bg-slate-800 rounded" />
-                <div className="h-12 w-full bg-slate-200 dark:bg-slate-800 rounded-xl mt-6" />
+                <div className="h-8 w-3/4 bg-white/[0.05] rounded" />
+                <div className="h-4 w-full bg-white/[0.05] rounded" />
+                <div className="h-4 w-2/3 bg-white/[0.05] rounded" />
+                <div className="h-12 w-full bg-white/[0.05] rounded-xl mt-6" />
               </div>
             </div>
           </div>
         </main>
-        <Footer />
-      </div>
+      </PublicLayout>
     );
   }
 
   if (error || !product) {
     return (
-      <div className="min-h-screen flex flex-col bg-white dark:bg-slate-950">
-        <Header />
+      <PublicLayout>
         <main className="flex-1 flex items-center justify-center">
           <div className="text-center space-y-4">
-            <div className="w-20 h-20 mx-auto rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
-              <Package className="h-10 w-10 text-slate-400" />
+            <div className="w-20 h-20 mx-auto rounded-full bg-white/[0.05] flex items-center justify-center">
+              <Package className="h-10 w-10 text-slate-500" />
             </div>
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
+            <h1 className="text-2xl font-bold text-white">
               Không tìm thấy sản phẩm
             </h1>
-            <p className="text-slate-500 dark:text-slate-400">
+            <p className="text-slate-400">
               Sản phẩm này có thể đã bị xóa hoặc không tồn tại.
             </p>
             <Link href="/products">
-              <Button variant="outline" className="mt-2 gap-2 rounded-xl">
+              <Button variant="outline" className="mt-2 gap-2 rounded-xl border-white/10 text-white">
                 <ArrowLeft className="h-4 w-4" /> Quay lại sản phẩm
               </Button>
             </Link>
           </div>
         </main>
-        <Footer />
-      </div>
+      </PublicLayout>
     );
   }
 
@@ -130,17 +126,16 @@ export default function ProductDetailPage() {
     product.salePrice > 0 &&
     product.salePrice < product.price;
 
-  // Sanitize description — strip script tags as basic XSS protection
+  // Sanitize description with DOMPurify for proper XSS protection
   const sanitizedDescription = product.description
-    ? product.description
-        .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, "")
-        .replace(/on\w+="[^"]*"/gi, "")
-        .replace(/on\w+='[^']*'/gi, "")
+    ? DOMPurify.sanitize(product.description, {
+        ALLOWED_TAGS: ['p', 'br', 'strong', 'em', 'ul', 'ol', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'a', 'img', 'blockquote', 'code', 'pre', 'span', 'div', 'table', 'thead', 'tbody', 'tr', 'th', 'td'],
+        ALLOWED_ATTR: ['href', 'src', 'alt', 'class', 'target', 'rel'],
+      })
     : null;
 
   return (
-    <div className="min-h-screen flex flex-col bg-white dark:bg-slate-950">
-      <Header />
+    <PublicLayout>
       <main className="flex-1">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
           {/* Breadcrumb */}
@@ -239,9 +234,9 @@ export default function ProductDetailPage() {
 
             {/* Right: Info Panel */}
             <div className="lg:col-span-2">
-              <div className="sticky top-24 space-y-6">
+                <div className="relative sticky top-24 space-y-6">
                 {/* Product info card */}
-                <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-5 shadow-sm">
+                 <div className="rounded-2xl border border-white/[0.06] bg-[oklch(0.15_0.025_280)] p-6 space-y-5">
                   {/* Badges */}
                   <div className="flex flex-wrap gap-2">
                     <span className="px-3 py-1 text-xs font-medium rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800">
@@ -333,7 +328,9 @@ export default function ProductDetailPage() {
                   </Button>
 
                   {/* Favorite Button */}
-                  <FavoriteButton productId={product.id} className="absolute top-4 right-4" />
+                  <div className="absolute top-0 right-0">
+                    <FavoriteButton productId={product.id} />
+                  </div>
 
                   {/* Trust indicators */}
                   <div className="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
@@ -389,7 +386,6 @@ export default function ProductDetailPage() {
           </div>
         </div>
       </main>
-      <Footer />
-    </div>
+    </PublicLayout>
   );
 }

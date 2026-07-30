@@ -1,5 +1,4 @@
-import Header from "@/components/common/Header";
-import Footer from "@/components/common/Footer";
+import PublicLayout from "@/components/common/PublicLayout";
 import { APP_NAME } from "@/constants";
 import {
   Sparkles,
@@ -12,8 +11,8 @@ import {
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-white dark:bg-slate-950">
-      <Header />
+    <PublicLayout>
+      
       <main className="flex-1">
         {/* Hero */}
         <section className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-blue-950 to-purple-950 text-white py-20">
@@ -129,7 +128,6 @@ export default function AboutPage() {
           </div>
         </section>
       </main>
-      <Footer />
-    </div>
+    </PublicLayout>
   );
 }

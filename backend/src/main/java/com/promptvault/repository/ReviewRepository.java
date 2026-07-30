@@ -1,6 +1,7 @@
 package com.promptvault.repository;
 
 import com.promptvault.entity.Review;
+import com.promptvault.enums.ReviewStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -13,7 +14,7 @@ import java.util.Optional;
 @Repository
 public interface ReviewRepository extends JpaRepository<Review, Long> {
 
-    Page<Review> findByProductIdAndStatus(Long productId, String status, Pageable pageable);
+    Page<Review> findByProductIdAndStatus(Long productId, ReviewStatus status, Pageable pageable);
 
     Page<Review> findByUserId(Long userId, Pageable pageable);
 
@@ -21,10 +22,10 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
 
     boolean existsByUserIdAndProductId(Long userId, Long productId);
 
-    @Query("SELECT AVG(r.rating) FROM Review r WHERE r.product.id = :productId AND r.status = 'APPROVED'")
+    @Query("SELECT AVG(r.rating) FROM Review r WHERE r.product.id = :productId AND r.status = com.promptvault.enums.ReviewStatus.APPROVED")
     Double getAverageRating(@Param("productId") Long productId);
 
-    @Query("SELECT COUNT(r) FROM Review r WHERE r.product.id = :productId AND r.status = 'APPROVED'")
+    @Query("SELECT COUNT(r) FROM Review r WHERE r.product.id = :productId AND r.status = com.promptvault.enums.ReviewStatus.APPROVED")
     long countApprovedByProductId(@Param("productId") Long productId);
 
     Page<Review> findAllByOrderByCreatedAtDesc(Pageable pageable);

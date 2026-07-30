@@ -3,12 +3,12 @@ package com.promptvault.service.impl;
 import com.promptvault.dto.request.CreateOrderRequest;
 import com.promptvault.dto.response.OrderResponse;
 import com.promptvault.entity.*;
-import com.promptvault.enums.AccessType;
 import com.promptvault.enums.OrderStatus;
 import com.promptvault.enums.ProductStatus;
 import com.promptvault.exception.ResourceNotFoundException;
 import com.promptvault.repository.*;
 import com.promptvault.service.OrderService;
+import com.promptvault.service.ProductAccessGrantService;
 import com.promptvault.util.OrderCodeGenerator;
 import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
@@ -32,6 +32,7 @@ public class OrderServiceImpl implements OrderService {
     private final ProductRepository productRepository;
     private final UserRepository userRepository;
     private final UserProductAccessRepository accessRepository;
+    private final ProductAccessGrantService productAccessGrantService;
 
     // ==========================================
     // User Operations
@@ -73,9 +74,7 @@ public class OrderServiceImpl implements OrderService {
             }
 
             // Server-side price calculation (never trust client)
-            BigDecimal itemPrice = product.getSalePrice() != null
-                    ? product.getSalePrice()
-                    : product.getPrice();
+            BigDecimal itemPrice = product.getEffectivePrice();
 
             OrderItem item = OrderItem.builder()
                     .product(product)
@@ -101,7 +100,7 @@ public class OrderServiceImpl implements OrderService {
 
         // Grant access for free/zero-amount orders
         if (order.getStatus() == OrderStatus.PAID) {
-            grantProductAccess(order);
+            productAccessGrantService.grantProductAccess(order);
         }
 
         log.info("Order created: {} for user {}", order.getOrderCode(), userId);
@@ -188,31 +187,11 @@ public class OrderServiceImpl implements OrderService {
 
         // Grant access when order transitions to PAID
         if (newStatus == OrderStatus.PAID && oldStatus != OrderStatus.PAID) {
-            grantProductAccess(order);
+            productAccessGrantService.grantProductAccess(order);
         }
 
         log.info("Order {} status changed: {} -> {}", orderCode, oldStatus, newStatus);
         return OrderResponse.fromEntity(order);
     }
 
-    // ==========================================
-    // Private
-    // ==========================================
-
-    private void grantProductAccess(Order order) {
-        for (OrderItem item : order.getItems()) {
-            if (!accessRepository.existsByUserIdAndProductIdAndIsActiveTrue(
-                    order.getUser().getId(), item.getProduct().getId())) {
-                UserProductAccess access = UserProductAccess.builder()
-                        .user(order.getUser())
-                        .product(item.getProduct())
-                        .order(order)
-                        .accessType(AccessType.ONE_TIME_PURCHASE)
-                        .build();
-                accessRepository.save(access);
-                log.info("Access granted: user {} -> product {}",
-                        order.getUser().getId(), item.getProduct().getId());
-            }
-        }
-    }
 }

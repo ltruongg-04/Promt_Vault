@@ -13,6 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -26,6 +27,15 @@ public class LocalStorageServiceImpl implements StorageService {
 
     @Value("${app.upload.dir:./uploads}")
     private String uploadDir;
+
+    @Value("${app.upload.allowed-image-types:image/jpeg,image/png,image/webp,image/gif}")
+    private List<String> allowedImageTypes;
+
+    @Value("${app.upload.allowed-video-types:video/mp4,video/webm}")
+    private List<String> allowedVideoTypes;
+
+    @Value("${app.upload.allowed-doc-types:application/pdf,application/zip}")
+    private List<String> allowedDocTypes;
 
     @PostConstruct
     public void init() {
@@ -50,11 +60,20 @@ public class LocalStorageServiceImpl implements StorageService {
             throw new BusinessException("File trống");
         }
 
+        // Validate content type based on directory
+        validateContentType(file, directory);
+
         try {
             String originalFilename = file.getOriginalFilename();
             String extension = "";
             if (originalFilename != null && originalFilename.contains(".")) {
                 extension = originalFilename.substring(originalFilename.lastIndexOf("."));
+            }
+
+            // Sanitize extension — reject dangerous file types
+            String lowerExt = extension.toLowerCase();
+            if (lowerExt.matches("\\.(jsp|jspx|php|html|htm|exe|bat|cmd|sh|py|rb|pl)")) {
+                throw new BusinessException("Loại file không được phép: " + extension);
             }
 
             // Generate unique filename
@@ -91,6 +110,29 @@ public class LocalStorageServiceImpl implements StorageService {
             }
         } catch (IOException e) {
             log.warn("Failed to delete file {}: {}", fileUrl, e.getMessage());
+        }
+    }
+
+    /**
+     * Validate that the uploaded file's content type matches the allowed types
+     * for the target directory.
+     */
+    private void validateContentType(MultipartFile file, String directory) {
+        String contentType = file.getContentType();
+        if (contentType == null || contentType.isBlank()) {
+            throw new BusinessException("Không thể xác định loại file");
+        }
+
+        List<String> allowedTypes = switch (directory) {
+            case "images" -> allowedImageTypes;
+            case "videos" -> allowedVideoTypes;
+            case "files" -> allowedDocTypes;
+            default -> throw new BusinessException("Thư mục upload không hợp lệ: " + directory);
+        };
+
+        if (!allowedTypes.contains(contentType)) {
+            throw new BusinessException(
+                    "Loại file không được phép: " + contentType + ". Cho phép: " + String.join(", ", allowedTypes));
         }
     }
 }

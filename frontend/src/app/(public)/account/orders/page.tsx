@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import Header from "@/components/common/Header";
-import Footer from "@/components/common/Footer";
+import PublicLayout from "@/components/common/PublicLayout";
 import { Button } from "@/components/ui/button";
 import orderService, { type OrderResponse } from "@/services/order.service";
 import type { PageResponse } from "@/services/product.service";
@@ -69,8 +68,8 @@ export default function OrdersPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-white dark:bg-slate-950">
-      <Header />
+    <PublicLayout>
+      
       <main className="flex-1">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-8">
           {/* Tabs */}
@@ -191,7 +190,6 @@ export default function OrdersPage() {
           )}
         </div>
       </main>
-      <Footer />
-    </div>
+    </PublicLayout>
   );
 }

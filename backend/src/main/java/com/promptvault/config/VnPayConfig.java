@@ -15,6 +15,7 @@ public class VnPayConfig {
     private String hashSecret;
     private String payUrl;
     private String returnUrl;
+    private String frontendReturnUrl;
     private String apiUrl;
     private String version = "2.1.0";
     private String command = "pay";

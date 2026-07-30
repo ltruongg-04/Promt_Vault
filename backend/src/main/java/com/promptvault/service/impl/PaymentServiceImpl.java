@@ -2,16 +2,14 @@ package com.promptvault.service.impl;
 
 import com.promptvault.entity.Order;
 import com.promptvault.entity.Payment;
-import com.promptvault.entity.UserProductAccess;
-import com.promptvault.enums.AccessType;
 import com.promptvault.enums.OrderStatus;
 import com.promptvault.enums.PaymentMethod;
 import com.promptvault.enums.PaymentStatus;
 import com.promptvault.exception.ResourceNotFoundException;
 import com.promptvault.repository.OrderRepository;
 import com.promptvault.repository.PaymentRepository;
-import com.promptvault.repository.UserProductAccessRepository;
 import com.promptvault.service.PaymentService;
+import com.promptvault.service.ProductAccessGrantService;
 import com.promptvault.service.VnPayService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -30,7 +28,7 @@ public class PaymentServiceImpl implements PaymentService {
     private final VnPayService vnPayService;
     private final OrderRepository orderRepository;
     private final PaymentRepository paymentRepository;
-    private final UserProductAccessRepository accessRepository;
+    private final ProductAccessGrantService productAccessGrantService;
 
     @Override
     @Transactional
@@ -123,8 +121,8 @@ public class PaymentServiceImpl implements PaymentService {
                 order.setStatus(OrderStatus.PAID);
                 orderRepository.save(order);
 
-                // Grant product access
-                grantProductAccess(order);
+                // Grant product access via shared service
+                productAccessGrantService.grantProductAccess(order);
                 log.info("VNPay callback: Payment SUCCESS for order {}", orderCode);
             }
             return true;
@@ -134,21 +132,6 @@ public class PaymentServiceImpl implements PaymentService {
             paymentRepository.save(payment);
             log.info("VNPay callback: Payment FAILED for order {}. Code={}", orderCode, responseCode);
             return false;
-        }
-    }
-
-    private void grantProductAccess(Order order) {
-        for (var item : order.getItems()) {
-            if (!accessRepository.existsByUserIdAndProductIdAndIsActiveTrue(
-                    order.getUser().getId(), item.getProduct().getId())) {
-                UserProductAccess access = UserProductAccess.builder()
-                        .user(order.getUser())
-                        .product(item.getProduct())
-                        .order(order)
-                        .accessType(AccessType.ONE_TIME_PURCHASE)
-                        .build();
-                accessRepository.save(access);
-            }
         }
     }
 }

@@ -1,15 +1,18 @@
 package com.promptvault.controller.payment;
 
+import com.promptvault.config.VnPayConfig;
 import com.promptvault.security.CustomUserDetails;
 import com.promptvault.service.PaymentService;
 import com.promptvault.service.VnPayService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.net.URI;
 import java.util.Map;
 
 @RestController
@@ -20,6 +23,7 @@ public class PaymentController {
 
     private final PaymentService paymentService;
     private final VnPayService vnPayService;
+    private final VnPayConfig vnPayConfig;
 
     /**
      * Create VNPay payment URL for an order.
@@ -43,10 +47,10 @@ public class PaymentController {
 
     /**
      * VNPay redirect callback (user browser).
-     * Redirects to frontend result page.
+     * Redirects to frontend result page with payment status params.
      */
     @GetMapping("/vnpay/callback")
-    public ResponseEntity<Map<String, Object>> vnPayCallback(HttpServletRequest request) {
+    public ResponseEntity<Void> vnPayCallback(HttpServletRequest request) {
         Map<String, String> params = vnPayService.extractParams(request);
         boolean success = paymentService.processVnPayCallback(params);
 
@@ -54,12 +58,15 @@ public class PaymentController {
         String txnRef = params.getOrDefault("vnp_TxnRef", "");
         String orderCode = txnRef.contains("_") ? txnRef.substring(0, txnRef.indexOf("_")) : txnRef;
 
-        return ResponseEntity.ok(Map.of(
-                "success", success,
-                "responseCode", responseCode,
-                "orderCode", orderCode,
-                "message", success ? "Thanh toán thành công" : "Thanh toán thất bại"
-        ));
+        // Redirect to frontend payment result page
+        String redirectUrl = vnPayConfig.getFrontendReturnUrl()
+                + "?success=" + success
+                + "&responseCode=" + responseCode
+                + "&orderCode=" + orderCode;
+
+        return ResponseEntity.status(HttpStatus.FOUND)
+                .location(URI.create(redirectUrl))
+                .build();
     }
 
     /**

@@ -2,14 +2,14 @@
 
 import { Suspense, useEffect, useState, useCallback } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import Header from "@/components/common/Header";
-import Footer from "@/components/common/Footer";
+import PublicLayout from "@/components/common/PublicLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import promptService, { type PromptResponse } from "@/services/prompt.service";
 import categoryService, { type CategoryResponse } from "@/services/category.service";
 import type { PageResponse } from "@/services/product.service";
 import { PROMPT_TYPE_LABELS } from "@/constants";
+import { getMediaUrl } from "@/lib/media";
 import {
   Search,
   SlidersHorizontal,
@@ -97,29 +97,29 @@ function PromptLibraryContent() {
   const hasActiveFilters = keyword || categoryId || promptType;
 
   return (
-    <div className="min-h-screen flex flex-col bg-white dark:bg-slate-950">
-      <Header />
-      <main className="flex-1">
+    <PublicLayout>
         {/* Hero */}
-        <section className="bg-gradient-to-br from-purple-950 via-violet-950 to-slate-950 text-white py-16">
-          <div className="mx-auto max-w-7xl px-4 text-center space-y-4">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 text-sm border border-white/20">
+        <section className="relative overflow-hidden mx-4 mt-4 rounded-2xl">
+          <div className="absolute inset-0 bg-gradient-to-r from-[oklch(0.2_0.06_300)] via-[oklch(0.18_0.05_310)] to-[oklch(0.2_0.06_320)] rounded-2xl" />
+          <div className="absolute top-0 right-0 w-[300px] h-[300px] bg-purple-500/10 rounded-full blur-[80px]" />
+          <div className="relative px-8 py-12 text-center space-y-4">
+             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-violet-500/15 text-sm border border-violet-500/20 text-violet-300">
               <Sparkles className="h-4 w-4 text-amber-400" />
               Hoàn toàn miễn phí
             </div>
-            <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight">
-              Thư viện{" "}
-              <span className="bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
-                Prompt miễn phí
-              </span>
-            </h1>
-            <p className="text-lg text-purple-200/70 max-w-xl mx-auto">
+             <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight text-white">
+               Thư viện{" "}
+               <span className="text-gradient">
+                 Prompt miễn phí
+               </span>
+             </h1>
+             <p className="text-lg text-slate-400 max-w-xl mx-auto">
               Sao chép và sử dụng ngay hàng trăm prompt cho ChatGPT, Midjourney, Stable Diffusion và nhiều công cụ AI khác.
             </p>
-          </div>
-        </section>
+           </div>
+         </section>
 
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
+         <div className="px-4 py-8">
           {/* Search + Filter */}
           <div className="flex gap-3 mb-6">
             <form onSubmit={handleSearch} className="flex-1 flex gap-2">
@@ -129,17 +129,17 @@ function PromptLibraryContent() {
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
                   placeholder="Tìm kiếm prompt..."
-                  className="pl-10 h-11 rounded-xl bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800"
+                   className="pl-10 h-11 rounded-xl bg-white/[0.05] border-white/10 text-white placeholder-slate-500"
                 />
               </div>
-              <Button type="submit" className="h-11 px-5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white">
+               <Button type="submit" className="h-11 px-5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white">
                 Tìm
               </Button>
             </form>
             <Button
               variant="outline"
               onClick={() => setShowFilters(!showFilters)}
-              className={`h-11 rounded-xl gap-2 ${showFilters ? "border-purple-500 text-purple-600" : ""}`}
+               className={`h-11 rounded-xl gap-2 border-white/10 text-slate-400 ${showFilters ? "border-violet-500/30 text-violet-400" : ""}`}
             >
               <SlidersHorizontal className="h-4 w-4" />
               <span className="hidden sm:inline">Bộ lọc</span>
@@ -148,7 +148,7 @@ function PromptLibraryContent() {
 
           {/* Filters */}
           {showFilters && (
-            <div className="mb-6 p-5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
+             <div className="mb-6 p-5 rounded-2xl bg-white/[0.03] border border-white/[0.06] space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5 block">Danh mục</label>
@@ -190,10 +190,10 @@ function PromptLibraryContent() {
             <p className="text-sm text-slate-500 dark:text-slate-400">
               {pageData ? `${pageData.totalElements} prompt` : "Đang tải..."}
             </p>
-            <select
-              value={sort}
-              onChange={(e) => updateFilter("sort", e.target.value)}
-              className="h-9 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-3 text-sm"
+             <select
+               value={sort}
+               onChange={(e) => updateFilter("sort", e.target.value)}
+               className="h-9 rounded-lg border border-white/10 bg-white/[0.05] text-slate-300 px-3 text-sm"
             >
               <option value="createdAt,desc">Mới nhất</option>
               <option value="copyCount,desc">Được copy nhiều</option>
@@ -205,7 +205,7 @@ function PromptLibraryContent() {
           {isLoading ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {[...Array(6)].map((_, i) => (
-                <div key={i} className="animate-pulse rounded-2xl bg-slate-200 dark:bg-slate-800 h-64" />
+                 <div key={i} className="animate-pulse rounded-2xl bg-white/[0.03] h-64" />
               ))}
             </div>
           ) : prompts.length > 0 ? (
@@ -213,23 +213,23 @@ function PromptLibraryContent() {
               {prompts.map((prompt) => (
                 <div
                   key={prompt.id}
-                  className="group rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden hover:shadow-xl hover:shadow-purple-500/5 transition-all duration-300 hover:-translate-y-1 flex flex-col"
+                   className="group rounded-2xl border border-white/[0.06] bg-[oklch(0.15_0.025_280)] overflow-hidden hover:shadow-xl hover:shadow-violet-500/5 transition-all duration-300 hover:-translate-y-1 flex flex-col"
                 >
                   {/* Thumbnail / Type badge */}
-                  <div className="relative aspect-[2/1] bg-gradient-to-br from-purple-100 to-violet-100 dark:from-purple-900/30 dark:to-violet-900/30 overflow-hidden">
+                   <div className="relative aspect-[2/1] bg-gradient-to-br from-violet-900/30 to-purple-900/30 overflow-hidden">
                     {prompt.thumbnailUrl ? (
                       <img
-                        src={prompt.thumbnailUrl.startsWith("/") ? `http://localhost:8080${prompt.thumbnailUrl}` : prompt.thumbnailUrl}
+                         src={getMediaUrl(prompt.thumbnailUrl)}
                         alt={prompt.title}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center">
-                        <Sparkles className="h-10 w-10 text-purple-300 dark:text-purple-700" />
+                         <Sparkles className="h-10 w-10 text-violet-600" />
                       </div>
                     )}
                     <div className="absolute top-3 left-3 flex gap-2">
-                      <span className="px-2.5 py-1 text-xs font-medium rounded-full bg-white/90 dark:bg-slate-900/90 text-purple-700 dark:text-purple-400 backdrop-blur-sm">
+                       <span className="px-2.5 py-1 text-xs font-medium rounded-full bg-violet-500/20 text-violet-300 border border-violet-500/30 backdrop-blur-sm">
                         {PROMPT_TYPE_LABELS[prompt.promptType] || prompt.promptType}
                       </span>
                     </div>
@@ -251,7 +251,7 @@ function PromptLibraryContent() {
                     )}
 
                     <Link href={`/prompts/${prompt.slug}`}>
-                      <h3 className="text-base font-semibold text-slate-900 dark:text-white line-clamp-2 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors cursor-pointer">
+                       <h3 className="text-base font-semibold text-white line-clamp-2 group-hover:text-violet-400 transition-colors cursor-pointer">
                         {prompt.title}
                       </h3>
                     </Link>
@@ -259,7 +259,7 @@ function PromptLibraryContent() {
                     {prompt.tags && prompt.tags.length > 0 && (
                       <div className="flex flex-wrap gap-1.5">
                         {prompt.tags.slice(0, 3).map((tag) => (
-                          <span key={tag.id} className="px-2 py-0.5 text-xs rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+                           <span key={tag.id} className="px-2 py-0.5 text-xs rounded-md bg-white/[0.05] text-slate-400">
                             {tag.name}
                           </span>
                         ))}
@@ -268,7 +268,7 @@ function PromptLibraryContent() {
                   </div>
 
                   {/* Footer */}
-                  <div className="px-4 py-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                   <div className="px-4 py-3 border-t border-white/[0.06] flex items-center justify-between">
                     <div className="flex items-center gap-3 text-xs text-slate-400">
                       <span className="flex items-center gap-1">
                         <Eye className="h-3.5 w-3.5" /> {prompt.viewCount}
@@ -280,11 +280,11 @@ function PromptLibraryContent() {
                     <Button
                       size="sm"
                       onClick={() => handleCopy(prompt)}
-                      className={`h-8 gap-1.5 rounded-lg text-xs font-medium transition-all ${
-                        copiedId === prompt.id
-                          ? "bg-green-500 hover:bg-green-600 text-white"
-                          : "bg-purple-600 hover:bg-purple-700 text-white"
-                      }`}
+                       className={`h-8 gap-1.5 rounded-lg text-xs font-medium transition-all ${
+                         copiedId === prompt.id
+                           ? "bg-green-500 hover:bg-green-600 text-white"
+                           : "bg-violet-600 hover:bg-violet-700 text-white"
+                       }`}
                     >
                       {copiedId === prompt.id ? (
                         <>
@@ -302,8 +302,8 @@ function PromptLibraryContent() {
             </div>
           ) : (
             <div className="text-center py-20">
-              <Sparkles className="h-12 w-12 text-slate-300 dark:text-slate-600 mx-auto mb-4" />
-              <p className="text-lg text-slate-500 dark:text-slate-400">Chưa có prompt nào.</p>
+               <Sparkles className="h-12 w-12 text-slate-600 mx-auto mb-4" />
+               <p className="text-lg text-slate-400">Chưa có prompt nào.</p>
             </div>
           )}
 
@@ -326,7 +326,7 @@ function PromptLibraryContent() {
                     variant={pageNum === page ? "default" : "outline"}
                     size="sm"
                     onClick={() => updateFilter("page", String(pageNum))}
-                    className={`rounded-xl min-w-[36px] ${pageNum === page ? "bg-purple-600 text-white" : ""}`}
+                     className={`rounded-xl min-w-[36px] ${pageNum === page ? "bg-violet-600 text-white" : "border-white/10 text-slate-400"}`}
                   >
                     {pageNum + 1}
                   </Button>
@@ -337,10 +337,8 @@ function PromptLibraryContent() {
               </Button>
             </div>
           )}
-        </div>
-      </main>
-      <Footer />
-    </div>
+         </div>
+    </PublicLayout>
   );
 }
 
@@ -348,7 +346,7 @@ export default function PromptsPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-white dark:bg-slate-950">
+        <div className="min-h-screen flex items-center justify-center">
           <div className="animate-spin h-8 w-8 border-4 border-purple-500 border-t-transparent rounded-full" />
         </div>
       }

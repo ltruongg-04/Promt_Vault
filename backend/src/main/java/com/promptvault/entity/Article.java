@@ -1,5 +1,6 @@
 package com.promptvault.entity;
 
+import com.promptvault.enums.ArticleStatus;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -33,9 +34,10 @@ public class Article extends BaseEntity {
     @Column(name = "thumbnail_url", length = 500)
     private String thumbnailUrl;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
     @Builder.Default
-    private String status = "DRAFT";
+    private ArticleStatus status = ArticleStatus.DRAFT;
 
     @Column(name = "view_count", nullable = false)
     @Builder.Default

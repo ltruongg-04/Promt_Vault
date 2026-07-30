@@ -3,8 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import Header from "@/components/common/Header";
-import Footer from "@/components/common/Footer";
+import PublicLayout from "@/components/common/PublicLayout";
 import { Button } from "@/components/ui/button";
 import libraryService, { type LibraryProduct, type ProductResourceItem } from "@/services/library.service";
 import {
@@ -70,8 +69,8 @@ export default function LibraryProductPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex flex-col bg-white dark:bg-slate-950">
-        <Header />
+      <PublicLayout>
+        
         <main className="flex-1 mx-auto max-w-3xl px-4 py-8">
           <div className="animate-pulse space-y-4">
             <div className="h-8 w-48 bg-slate-200 dark:bg-slate-800 rounded" />
@@ -79,15 +78,14 @@ export default function LibraryProductPage() {
             <div className="h-32 bg-slate-200 dark:bg-slate-800 rounded-2xl" />
           </div>
         </main>
-        <Footer />
-      </div>
+    </PublicLayout>
     );
   }
 
   if (error) {
     return (
-      <div className="min-h-screen flex flex-col bg-white dark:bg-slate-950">
-        <Header />
+      <PublicLayout>
+        
         <main className="flex-1 flex items-center justify-center">
           <div className="text-center space-y-4">
             <Lock className="h-12 w-12 text-red-400 mx-auto" />
@@ -97,14 +95,13 @@ export default function LibraryProductPage() {
             </Link>
           </div>
         </main>
-        <Footer />
-      </div>
+    </PublicLayout>
     );
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-white dark:bg-slate-950">
-      <Header />
+    <PublicLayout>
+      
       <main className="flex-1">
         <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-8 space-y-6">
           <Link href="/account/library">
@@ -207,7 +204,6 @@ export default function LibraryProductPage() {
           </div>
         </div>
       </main>
-      <Footer />
-    </div>
+    </PublicLayout>
   );
 }

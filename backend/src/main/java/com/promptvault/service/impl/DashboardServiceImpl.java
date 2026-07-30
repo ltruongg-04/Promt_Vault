@@ -10,6 +10,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.*;
 
 @Service
@@ -29,11 +31,8 @@ public class DashboardServiceImpl implements DashboardService {
         summary.put("totalUsers", userRepository.count());
         summary.put("totalOrders", orderRepository.count());
 
-        // Revenue from PAID orders
-        BigDecimal revenue = orderRepository.findAll().stream()
-                .filter(o -> o.getStatus() == OrderStatus.PAID)
-                .map(o -> o.getTotalAmount())
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        // Revenue from PAID orders — single aggregate query instead of findAll()
+        BigDecimal revenue = orderRepository.sumTotalAmountByStatus(OrderStatus.PAID);
         summary.put("totalRevenue", revenue);
 
         summary.put("totalReviews", reviewRepository.count());
@@ -43,20 +42,16 @@ public class DashboardServiceImpl implements DashboardService {
     @Override
     @Transactional(readOnly = true)
     public List<Map<String, Object>> getRevenueChart(int months) {
-        // Simplified: return monthly revenue for last N months
         List<Map<String, Object>> chart = new ArrayList<>();
-        java.time.LocalDate now = java.time.LocalDate.now();
+        LocalDate now = LocalDate.now();
 
         for (int i = months - 1; i >= 0; i--) {
-            java.time.LocalDate month = now.minusMonths(i);
-            java.time.LocalDateTime start = month.withDayOfMonth(1).atStartOfDay();
-            java.time.LocalDateTime end = month.withDayOfMonth(month.lengthOfMonth()).atTime(23, 59, 59);
+            LocalDate month = now.minusMonths(i);
+            LocalDateTime start = month.withDayOfMonth(1).atStartOfDay();
+            LocalDateTime end = month.withDayOfMonth(month.lengthOfMonth()).atTime(23, 59, 59);
 
-            BigDecimal revenue = orderRepository.findAll().stream()
-                    .filter(o -> o.getStatus() == OrderStatus.PAID)
-                    .filter(o -> !o.getCreatedAt().isBefore(start) && !o.getCreatedAt().isAfter(end))
-                    .map(o -> o.getTotalAmount())
-                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            // Single aggregate query per month instead of loading all orders
+            BigDecimal revenue = orderRepository.sumTotalAmountByStatusBetween(OrderStatus.PAID, start, end);
 
             Map<String, Object> point = new LinkedHashMap<>();
             point.put("month", month.getMonthValue() + "/" + month.getYear());
@@ -84,16 +79,24 @@ public class DashboardServiceImpl implements DashboardService {
     @Override
     @Transactional(readOnly = true)
     public List<Map<String, Object>> getRecentOrders(int limit) {
-        return orderRepository.findAll(PageRequest.of(0, limit, Sort.by(Sort.Direction.DESC, "createdAt")))
+        // Use a two-step approach: get IDs with paging, then fetch with JOIN FETCH
+        var page = orderRepository.findAll(PageRequest.of(0, limit, Sort.by(Sort.Direction.DESC, "createdAt")));
+        List<Long> ids = page.getContent().stream().map(o -> o.getId()).toList();
+
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+
+        return orderRepository.findByIdInWithUser(ids).stream()
                 .map(o -> {
                     Map<String, Object> m = new LinkedHashMap<>();
                     m.put("id", o.getId());
                     m.put("orderCode", o.getOrderCode());
-                    m.put("username", o.getUser().getUsername());
+                    m.put("username", o.getUser() != null ? o.getUser().getUsername() : "N/A");
                     m.put("totalAmount", o.getTotalAmount());
                     m.put("status", o.getStatus().name());
                     m.put("createdAt", o.getCreatedAt());
                     return m;
-                }).getContent();
+                }).toList();
     }
 }

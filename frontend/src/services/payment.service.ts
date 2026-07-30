@@ -14,12 +14,7 @@ const paymentService = {
     return response.data.paymentUrl;
   },
 
-  checkVnPayCallback: async (queryString: string): Promise<{
-    success: boolean;
-    responseCode: string;
-    orderCode: string;
-    message: string;
-  }> => {
+  checkVnPayCallback: async (queryString: string): Promise<{ orderCode: string; message: string; success: boolean }> => {
     const response = await api.get(`/payments/vnpay/callback?${queryString}`);
     return response.data;
   },

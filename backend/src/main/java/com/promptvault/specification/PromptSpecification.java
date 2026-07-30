@@ -1,6 +1,7 @@
 package com.promptvault.specification;
 
 import com.promptvault.entity.Prompt;
+import com.promptvault.enums.PromptStatus;
 import com.promptvault.enums.PromptType;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
@@ -18,7 +19,7 @@ public class PromptSpecification {
             Long categoryId,
             PromptType promptType,
             String toolName,
-            Prompt.PromptStatus status
+            PromptStatus status
     ) {
         return (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
@@ -58,6 +59,6 @@ public class PromptSpecification {
             PromptType promptType,
             String toolName
     ) {
-        return buildFilter(keyword, categoryId, promptType, toolName, Prompt.PromptStatus.PUBLISHED);
+        return buildFilter(keyword, categoryId, promptType, toolName, PromptStatus.PUBLISHED);
     }
 }

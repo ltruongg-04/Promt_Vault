@@ -24,7 +24,9 @@ export interface Product {
   id: number;
   categoryId: number;
   categoryName?: string;
+  categorySlug?: string;
   createdBy: number;
+  createdByUsername?: string;
   name: string;
   slug: string;
   shortDescription: string;
@@ -33,6 +35,7 @@ export interface Product {
   accessType: AccessType;
   price: number;
   salePrice: number | null;
+  effectivePrice: number;
   thumbnailUrl: string | null;
   demoVideoUrl: string | null;
   version: string | null;
@@ -43,6 +46,7 @@ export interface Product {
   reviewCount: number;
   tags?: Tag[];
   media?: ProductMedia[];
+  resources?: ProductResource[];
   createdAt: string;
   updatedAt: string;
 }

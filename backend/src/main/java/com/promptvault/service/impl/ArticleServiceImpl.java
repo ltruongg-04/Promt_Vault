@@ -2,6 +2,7 @@ package com.promptvault.service.impl;
 
 import com.promptvault.entity.Article;
 import com.promptvault.entity.User;
+import com.promptvault.enums.ArticleStatus;
 import com.promptvault.exception.ResourceNotFoundException;
 import com.promptvault.repository.ArticleRepository;
 import com.promptvault.repository.UserRepository;
@@ -26,14 +27,14 @@ public class ArticleServiceImpl implements ArticleService {
     @Override
     @Transactional(readOnly = true)
     public Page<Map<String, Object>> getPublishedArticles(Pageable pageable) {
-        return articleRepository.findByStatusOrderByPublishedAtDesc("PUBLISHED", pageable)
+        return articleRepository.findByStatusOrderByPublishedAtDesc(ArticleStatus.PUBLISHED, pageable)
                 .map(this::toSummaryMap);
     }
 
     @Override
     @Transactional
     public Map<String, Object> getArticleBySlug(String slug) {
-        Article article = articleRepository.findBySlugAndStatus(slug, "PUBLISHED")
+        Article article = articleRepository.findBySlugAndStatus(slug, ArticleStatus.PUBLISHED)
                 .orElseThrow(() -> new ResourceNotFoundException("Article", "slug", slug));
         article.setViewCount(article.getViewCount() + 1);
         articleRepository.save(article);
@@ -52,6 +53,11 @@ public class ArticleServiceImpl implements ArticleService {
         User author = userRepository.findById(authorId)
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", authorId.toString()));
 
+        ArticleStatus articleStatus = ArticleStatus.DRAFT;
+        if (data.containsKey("status")) {
+            articleStatus = ArticleStatus.valueOf(data.get("status"));
+        }
+
         Article article = Article.builder()
                 .author(author)
                 .title(data.get("title"))
@@ -59,10 +65,10 @@ public class ArticleServiceImpl implements ArticleService {
                 .summary(data.get("summary"))
                 .content(data.get("content"))
                 .thumbnailUrl(data.get("thumbnailUrl"))
-                .status(data.getOrDefault("status", "DRAFT"))
+                .status(articleStatus)
                 .build();
 
-        if ("PUBLISHED".equals(article.getStatus())) {
+        if (article.getStatus() == ArticleStatus.PUBLISHED) {
             article.setPublishedAt(LocalDateTime.now());
         }
 
@@ -82,8 +88,8 @@ public class ArticleServiceImpl implements ArticleService {
         if (data.containsKey("content")) article.setContent(data.get("content"));
         if (data.containsKey("thumbnailUrl")) article.setThumbnailUrl(data.get("thumbnailUrl"));
         if (data.containsKey("status")) {
-            String newStatus = data.get("status");
-            if ("PUBLISHED".equals(newStatus) && article.getPublishedAt() == null) {
+            ArticleStatus newStatus = ArticleStatus.valueOf(data.get("status"));
+            if (newStatus == ArticleStatus.PUBLISHED && article.getPublishedAt() == null) {
                 article.setPublishedAt(LocalDateTime.now());
             }
             article.setStatus(newStatus);
@@ -109,7 +115,7 @@ public class ArticleServiceImpl implements ArticleService {
         m.put("slug", a.getSlug());
         m.put("summary", a.getSummary());
         m.put("thumbnailUrl", a.getThumbnailUrl());
-        m.put("status", a.getStatus());
+        m.put("status", a.getStatus().name());
         m.put("viewCount", a.getViewCount());
         m.put("authorName", a.getAuthor() != null ? a.getAuthor().getUsername() : null);
         m.put("publishedAt", a.getPublishedAt());

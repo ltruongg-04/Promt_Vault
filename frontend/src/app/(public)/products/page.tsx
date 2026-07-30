@@ -2,8 +2,7 @@
 
 import { Suspense, useEffect, useState, useCallback } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import Header from "@/components/common/Header";
-import Footer from "@/components/common/Footer";
+import PublicLayout from "@/components/common/PublicLayout";
 import ProductCard from "@/components/product/ProductCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -85,16 +84,14 @@ function ProductsContent() {
   const hasActiveFilters = keyword || categoryId || productType || accessType;
 
   return (
-    <div className="min-h-screen flex flex-col bg-white dark:bg-slate-950">
-      <Header />
-      <main className="flex-1">
+    <PublicLayout>
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
           {/* Page Title */}
           <div className="mb-8">
-            <h1 className="text-3xl font-bold text-slate-900 dark:text-white">
+            <h1 className="text-3xl font-bold text-white">
               Sản phẩm AI
             </h1>
-            <p className="mt-1 text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-slate-400">
               Khám phá kho tàng công cụ và tài nguyên AI
             </p>
           </div>
@@ -108,17 +105,17 @@ function ProductsContent() {
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
                   placeholder="Tìm kiếm sản phẩm..."
-                  className="pl-10 h-11 rounded-xl bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800"
+                  className="pl-10 h-11 rounded-xl bg-white/[0.05] border-white/10 text-white placeholder-slate-500"
                 />
               </div>
-              <Button type="submit" className="h-11 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white">
+              <Button type="submit" className="h-11 px-5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white">
                 Tìm
               </Button>
             </form>
             <Button
               variant="outline"
               onClick={() => setShowFilters(!showFilters)}
-              className={`h-11 rounded-xl gap-2 ${showFilters ? "border-blue-500 text-blue-600" : ""}`}
+              className={`h-11 rounded-xl gap-2 border-white/10 text-slate-400 hover:text-white hover:bg-white/[0.05] ${showFilters ? "border-violet-500/30 text-violet-400" : ""}`}
             >
               <SlidersHorizontal className="h-4 w-4" />
               <span className="hidden sm:inline">Bộ lọc</span>
@@ -127,7 +124,7 @@ function ProductsContent() {
 
           {/* Filters Panel */}
           {showFilters && (
-            <div className="mb-6 p-5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
+            <div className="mb-6 p-5 rounded-2xl bg-white/[0.03] border border-white/[0.06] space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {/* Category */}
                 <div>
@@ -193,13 +190,13 @@ function ProductsContent() {
 
           {/* Sort */}
           <div className="flex items-center justify-between mb-6">
-            <p className="text-sm text-slate-500 dark:text-slate-400">
+            <p className="text-sm text-slate-500">
               {pageData ? `${pageData.totalElements} sản phẩm` : "Đang tải..."}
             </p>
             <select
               value={sort}
               onChange={(e) => updateFilter("sort", e.target.value)}
-              className="h-9 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-3 text-sm"
+              className="h-9 rounded-lg border border-white/10 bg-white/[0.05] text-slate-300 px-3 text-sm"
             >
               <option value="createdAt,desc">Mới nhất</option>
               <option value="price,asc">Giá thấp → cao</option>
@@ -214,7 +211,7 @@ function ProductsContent() {
           {isLoading ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
               {[...Array(8)].map((_, i) => (
-                <div key={i} className="animate-pulse rounded-2xl bg-slate-200 dark:bg-slate-800 h-72" />
+                <div key={i} className="animate-pulse rounded-2xl bg-white/[0.03] h-72" />
               ))}
             </div>
           ) : products.length > 0 ? (
@@ -225,7 +222,7 @@ function ProductsContent() {
             </div>
           ) : (
             <div className="text-center py-20">
-              <p className="text-lg text-slate-500 dark:text-slate-400">
+              <p className="text-lg text-slate-400">
                 Không tìm thấy sản phẩm nào.
               </p>
               {hasActiveFilters && (
@@ -262,7 +259,7 @@ function ProductsContent() {
                     variant={pageNum === page ? "default" : "outline"}
                     size="sm"
                     onClick={() => updateFilter("page", String(pageNum))}
-                    className={`rounded-xl min-w-[36px] ${pageNum === page ? "bg-blue-600 text-white" : ""}`}
+                    className={`rounded-xl min-w-[36px] ${pageNum === page ? "bg-violet-600 text-white" : "border-white/10 text-slate-400"}`}
                   >
                     {pageNum + 1}
                   </Button>
@@ -281,9 +278,7 @@ function ProductsContent() {
             </div>
           )}
         </div>
-      </main>
-      <Footer />
-    </div>
+    </PublicLayout>
   );
 }
 
@@ -291,7 +286,7 @@ export default function ProductsPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-white dark:bg-slate-950">
+        <div className="min-h-screen flex items-center justify-center">
           <div className="animate-spin h-8 w-8 border-4 border-blue-500 border-t-transparent rounded-full" />
         </div>
       }

@@ -23,6 +23,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -44,6 +45,9 @@ public class AuthServiceImpl implements AuthService {
     private final JwtTokenProvider jwtTokenProvider;
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
+
+    @Value("${app.cookie.secure:false}")
+    private boolean cookieSecure;
 
     private static final int MAX_REFRESH_TOKENS_PER_USER = 5;
 
@@ -265,7 +269,7 @@ public class AuthServiceImpl implements AuthService {
         // Set as HTTP-only cookie
         Cookie cookie = new Cookie("refreshToken", tokenValue);
         cookie.setHttpOnly(true);
-        cookie.setSecure(false); // Set to true in production (HTTPS)
+        cookie.setSecure(cookieSecure); // Controlled via app.cookie.secure property
         cookie.setPath("/api/v1/auth");
         cookie.setMaxAge((int) (expirationMs / 1000));
         response.addCookie(cookie);
@@ -274,7 +278,7 @@ public class AuthServiceImpl implements AuthService {
     private void clearRefreshTokenCookie(HttpServletResponse response) {
         Cookie cookie = new Cookie("refreshToken", "");
         cookie.setHttpOnly(true);
-        cookie.setSecure(false);
+        cookie.setSecure(cookieSecure);
         cookie.setPath("/api/v1/auth");
         cookie.setMaxAge(0);
         response.addCookie(cookie);

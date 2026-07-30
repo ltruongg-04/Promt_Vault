@@ -5,6 +5,7 @@ import com.promptvault.dto.response.PromptResponse;
 import com.promptvault.entity.Category;
 import com.promptvault.entity.Prompt;
 import com.promptvault.entity.Tag;
+import com.promptvault.enums.PromptStatus;
 import com.promptvault.enums.PromptType;
 import com.promptvault.exception.ResourceNotFoundException;
 import com.promptvault.repository.CategoryRepository;
@@ -40,9 +41,9 @@ public class PromptServiceImpl implements PromptService {
     @Override
     @Transactional(readOnly = true)
     public Page<PromptResponse> getAllPrompts(String keyword, Long categoryId, PromptType promptType, String status, Pageable pageable) {
-        Prompt.PromptStatus promptStatus = null;
+        PromptStatus promptStatus = null;
         if (status != null && !status.isBlank()) {
-            promptStatus = Prompt.PromptStatus.valueOf(status);
+            promptStatus = PromptStatus.valueOf(status);
         }
         Specification<Prompt> spec = PromptSpecification.buildFilter(keyword, categoryId, promptType, null, promptStatus);
         return promptRepository.findAll(spec, pageable).map(PromptResponse::fromEntityDetail);
@@ -155,7 +156,7 @@ public class PromptServiceImpl implements PromptService {
     @Override
     @Transactional
     public PromptResponse getPromptBySlug(String slug) {
-        Prompt prompt = promptRepository.findBySlugAndStatus(slug, Prompt.PromptStatus.PUBLISHED)
+        Prompt prompt = promptRepository.findBySlugAndStatus(slug, PromptStatus.PUBLISHED)
                 .orElseThrow(() -> new ResourceNotFoundException("Prompt", "slug", slug));
         promptRepository.incrementViewCount(prompt.getId());
         return PromptResponse.fromEntityDetail(prompt);

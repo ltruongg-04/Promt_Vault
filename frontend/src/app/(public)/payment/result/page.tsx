@@ -3,8 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import Header from "@/components/common/Header";
-import Footer from "@/components/common/Footer";
+import PublicLayout from "@/components/common/PublicLayout";
 import { Button } from "@/components/ui/button";
 import paymentService from "@/services/payment.service";
 import { CheckCircle, XCircle, Loader2, ShoppingBag, ArrowRight } from "lucide-react";
@@ -53,8 +52,8 @@ function PaymentResultContent() {
   }, [searchParams]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-white dark:bg-slate-950">
-      <Header />
+    <PublicLayout>
+      
       <main className="flex-1 flex items-center justify-center">
         <div className="mx-auto max-w-md px-4 text-center space-y-6">
           {status === "loading" ? (
@@ -134,8 +133,7 @@ function PaymentResultContent() {
           )}
         </div>
       </main>
-      <Footer />
-    </div>
+    </PublicLayout>
   );
 }
 
@@ -143,7 +141,7 @@ export default function PaymentResultPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-white dark:bg-slate-950">
+        <div className="min-h-screen flex items-center justify-center bg-background">
           <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
         </div>
       }

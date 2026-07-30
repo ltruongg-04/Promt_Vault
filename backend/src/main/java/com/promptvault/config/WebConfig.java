@@ -11,6 +11,11 @@ import java.nio.file.Paths;
 /**
  * Web configuration for serving uploaded files from local storage.
  * Will be replaced with Cloudflare R2 in production.
+ *
+ * Security note:
+ * - /uploads/images/** and /uploads/videos/** are public (thumbnails, media previews)
+ * - /uploads/files/** contains paid resources — protected by pre-signed URLs
+ *   verified via ResourceAccessFilter
  */
 @Configuration
 public class WebConfig implements WebMvcConfigurer {

@@ -41,14 +41,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="vi" className={`${inter.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans">
+    <html lang="vi" className={`${inter.variable} dark h-full antialiased`}>
+      <body className="min-h-full flex flex-col bg-background text-foreground font-sans">
         <QueryProvider>
           {children}
           <Toaster
             position="top-right"
             richColors
             closeButton
+            theme="dark"
             toastOptions={{
               className: "rounded-xl",
             }}

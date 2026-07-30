@@ -3,8 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import Header from "@/components/common/Header";
-import Footer from "@/components/common/Footer";
+import PublicLayout from "@/components/common/PublicLayout";
 import { Button } from "@/components/ui/button";
 import promptService, { type PromptResponse } from "@/services/prompt.service";
 import { PROMPT_TYPE_LABELS } from "@/constants";
@@ -54,8 +53,8 @@ export default function PromptDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex flex-col bg-white dark:bg-slate-950">
-        <Header />
+      <PublicLayout>
+        
         <main className="flex-1 mx-auto max-w-4xl px-4 py-8">
           <div className="animate-pulse space-y-6">
             <div className="h-6 w-32 bg-slate-200 dark:bg-slate-800 rounded" />
@@ -63,15 +62,14 @@ export default function PromptDetailPage() {
             <div className="h-64 bg-slate-200 dark:bg-slate-800 rounded-2xl" />
           </div>
         </main>
-        <Footer />
-      </div>
+    </PublicLayout>
     );
   }
 
   if (!prompt) {
     return (
-      <div className="min-h-screen flex flex-col bg-white dark:bg-slate-950">
-        <Header />
+      <PublicLayout>
+        
         <main className="flex-1 flex items-center justify-center">
           <div className="text-center">
             <Sparkles className="h-12 w-12 text-slate-300 mx-auto mb-3" />
@@ -85,14 +83,13 @@ export default function PromptDetailPage() {
             </Link>
           </div>
         </main>
-        <Footer />
-      </div>
+    </PublicLayout>
     );
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-white dark:bg-slate-950">
-      <Header />
+    <PublicLayout>
+      
       <main className="flex-1">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-8">
           {/* Breadcrumb */}
@@ -236,7 +233,6 @@ export default function PromptDetailPage() {
           )}
         </div>
       </main>
-      <Footer />
-    </div>
+    </PublicLayout>
   );
 }

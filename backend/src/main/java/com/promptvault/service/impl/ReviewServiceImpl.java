@@ -4,6 +4,7 @@ import com.promptvault.dto.response.ReviewResponse;
 import com.promptvault.entity.Product;
 import com.promptvault.entity.Review;
 import com.promptvault.entity.User;
+import com.promptvault.enums.ReviewStatus;
 import com.promptvault.exception.ResourceNotFoundException;
 import com.promptvault.repository.ProductRepository;
 import com.promptvault.repository.ReviewRepository;
@@ -33,7 +34,7 @@ public class ReviewServiceImpl implements ReviewService {
     @Override
     @Transactional(readOnly = true)
     public Page<ReviewResponse> getProductReviews(Long productId, Pageable pageable) {
-        return reviewRepository.findByProductIdAndStatus(productId, "APPROVED", pageable)
+        return reviewRepository.findByProductIdAndStatus(productId, ReviewStatus.APPROVED, pageable)
                 .map(ReviewResponse::fromEntity);
     }
 
@@ -59,7 +60,7 @@ public class ReviewServiceImpl implements ReviewService {
         Review review = Review.builder()
                 .user(user)
                 .product(product)
-                .rating(rating)
+                .rating(rating.byteValue())
                 .comment(comment)
                 .build();
 
@@ -77,9 +78,9 @@ public class ReviewServiceImpl implements ReviewService {
         if (!review.getUser().getId().equals(userId)) {
             throw new SecurityException("Bạn không có quyền sửa đánh giá này");
         }
-        review.setRating(rating);
+        review.setRating(rating.byteValue());
         review.setComment(comment);
-        review.setStatus("PENDING");
+        review.setStatus(ReviewStatus.PENDING);
         review = reviewRepository.save(review);
         updateProductRating(review.getProduct().getId());
         return ReviewResponse.fromEntity(review);
@@ -110,7 +111,7 @@ public class ReviewServiceImpl implements ReviewService {
     public ReviewResponse updateReviewStatus(Long reviewId, String status) {
         Review review = reviewRepository.findById(reviewId)
                 .orElseThrow(() -> new ResourceNotFoundException("Review", "id", reviewId.toString()));
-        review.setStatus(status);
+        review.setStatus(ReviewStatus.valueOf(status));
         review = reviewRepository.save(review);
         updateProductRating(review.getProduct().getId());
         return ReviewResponse.fromEntity(review);

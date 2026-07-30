@@ -41,6 +41,8 @@ export const useAuthStore = create<AuthState>((set) => ({
   logout: () => {
     if (typeof window !== "undefined") {
       localStorage.removeItem("accessToken");
+      // Clear the auth cookie used by middleware
+      document.cookie = "isLoggedIn=; path=/; max-age=0; SameSite=Lax";
     }
     set({
       user: null,

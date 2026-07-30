@@ -3,8 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import Header from "@/components/common/Header";
-import Footer from "@/components/common/Footer";
+import PublicLayout from "@/components/common/PublicLayout";
 import { Button } from "@/components/ui/button";
 import api from "@/services/api";
 import { ArrowLeft, BookOpen, Clock, Eye, User } from "lucide-react";
@@ -40,21 +39,20 @@ export default function BlogDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex flex-col bg-white dark:bg-slate-950">
-        <Header />
+      <PublicLayout>
+        
         <main className="flex-1 mx-auto max-w-3xl px-4 py-8 space-y-4">
           <div className="h-8 w-48 bg-slate-200 dark:bg-slate-800 rounded animate-pulse" />
           <div className="h-64 bg-slate-200 dark:bg-slate-800 rounded-2xl animate-pulse" />
         </main>
-        <Footer />
-      </div>
+    </PublicLayout>
     );
   }
 
   if (!article) {
     return (
-      <div className="min-h-screen flex flex-col bg-white dark:bg-slate-950">
-        <Header />
+      <PublicLayout>
+        
         <main className="flex-1 flex items-center justify-center">
           <div className="text-center">
             <BookOpen className="h-12 w-12 text-slate-300 mx-auto mb-3" />
@@ -62,14 +60,13 @@ export default function BlogDetailPage() {
             <Link href="/blog"><Button variant="outline" className="mt-4 gap-2"><ArrowLeft className="h-4 w-4" /> Blog</Button></Link>
           </div>
         </main>
-        <Footer />
-      </div>
+    </PublicLayout>
     );
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-white dark:bg-slate-950">
-      <Header />
+    <PublicLayout>
+      
       <main className="flex-1">
         <article className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-8 space-y-6">
           <Link href="/blog">
@@ -102,7 +99,6 @@ export default function BlogDetailPage() {
           />
         </article>
       </main>
-      <Footer />
-    </div>
+    </PublicLayout>
   );
 }
