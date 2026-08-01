@@ -66,6 +66,11 @@ public class SecurityConfig {
                 .requestMatchers("/api/v1/me/**").authenticated()
                 .requestMatchers("/api/v1/orders/**").authenticated()
                 .requestMatchers("/api/v1/payments/**").authenticated()
+                .requestMatchers("/api/v1/workflows/run").authenticated()
+                .requestMatchers("/api/v1/workflows/jobs/**").authenticated()
+                .requestMatchers("/api/v1/workflows/templates").permitAll()
+                .requestMatchers("/api/v1/workflows/status").permitAll()
+                .requestMatchers("/api/v1/workflows/output/**").permitAll()
 
                 // Everything else requires authentication
                 .anyRequest().authenticated()

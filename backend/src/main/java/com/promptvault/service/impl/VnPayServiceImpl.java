@@ -53,25 +53,27 @@ public class VnPayServiceImpl implements VnPayService {
         params.put("vnp_CreateDate", now.format(VNPAY_DATE_FORMAT));
         params.put("vnp_ExpireDate", now.plusMinutes(15).format(VNPAY_DATE_FORMAT));
 
-        // Build query string and sign
-        StringBuilder query = new StringBuilder();
+        // Build hashData string (VNPay v2.1: URL-encode both key and value with UTF-8)
+        // hashData and query string are IDENTICAL — only vnp_SecureHash is appended to query
         StringBuilder hashData = new StringBuilder();
         for (Map.Entry<String, String> entry : params.entrySet()) {
-            if (hashData.length() > 0) {
-                hashData.append("&");
-                query.append("&");
+            String key = entry.getKey();
+            String value = entry.getValue();
+            if (value != null && !value.isEmpty()) {
+                if (hashData.length() > 0) {
+                    hashData.append("&");
+                }
+                hashData.append(URLEncoder.encode(key, StandardCharsets.UTF_8))
+                        .append("=")
+                        .append(URLEncoder.encode(value, StandardCharsets.UTF_8));
             }
-            hashData.append(entry.getKey()).append("=").append(URLEncoder.encode(entry.getValue(), StandardCharsets.US_ASCII));
-            query.append(URLEncoder.encode(entry.getKey(), StandardCharsets.US_ASCII))
-                    .append("=")
-                    .append(URLEncoder.encode(entry.getValue(), StandardCharsets.US_ASCII));
         }
 
         String secureHash = hmacSHA512(vnPayConfig.getHashSecret(), hashData.toString());
-        query.append("&vnp_SecureHash=").append(secureHash);
+        String paymentUrl = vnPayConfig.getPayUrl() + "?" + hashData + "&vnp_SecureHash=" + secureHash;
 
-        String paymentUrl = vnPayConfig.getPayUrl() + "?" + query;
-        log.info("VNPay URL created for order {}: txnRef={}", order.getOrderCode(), txnRef);
+        log.info("VNPay URL created for order {}: txnRef={}, tmnCode={}", order.getOrderCode(), txnRef, vnPayConfig.getTmnCode());
+        log.debug("VNPay hashData: {}", hashData);
         return paymentUrl;
     }
 
@@ -88,9 +90,9 @@ public class VnPayServiceImpl implements VnPayService {
         for (Map.Entry<String, String> entry : sortedParams.entrySet()) {
             if (entry.getValue() != null && !entry.getValue().isEmpty()) {
                 if (hashData.length() > 0) hashData.append("&");
-                hashData.append(entry.getKey())
+                hashData.append(URLEncoder.encode(entry.getKey(), StandardCharsets.UTF_8))
                         .append("=")
-                        .append(URLEncoder.encode(entry.getValue(), StandardCharsets.US_ASCII));
+                        .append(URLEncoder.encode(entry.getValue(), StandardCharsets.UTF_8));
             }
         }
 

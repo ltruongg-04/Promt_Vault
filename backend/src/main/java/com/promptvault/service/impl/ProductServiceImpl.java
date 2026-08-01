@@ -18,8 +18,11 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 @Service
@@ -31,6 +34,7 @@ public class ProductServiceImpl implements ProductService {
     private final CategoryRepository categoryRepository;
     private final TagRepository tagRepository;
     private final UserRepository userRepository;
+    private final ObjectMapper objectMapper;
 
     // ==========================================
     // Admin Operations
@@ -82,6 +86,12 @@ public class ProductServiceImpl implements ProductService {
                 .demoVideoUrl(request.getDemoVideoUrl())
                 .version(request.getVersion())
                 .createdBy(creator)
+                .benefits(toJson(request.getBenefits()))
+                .warrantyDays(request.getWarrantyDays() != null ? request.getWarrantyDays() : 15)
+                .workflowSteps(toJson(request.getWorkflowSteps()))
+                .inputRequirements(toJson(request.getInputRequirements()))
+                .outputFormats(toJson(request.getOutputFormats()))
+                .aiToolsUsed(toJson(request.getAiToolsUsed()))
                 .build();
 
         // Set category
@@ -155,6 +165,18 @@ public class ProductServiceImpl implements ProductService {
         product.setThumbnailUrl(request.getThumbnailUrl());
         product.setDemoVideoUrl(request.getDemoVideoUrl());
         product.setVersion(request.getVersion());
+
+        // Update workflow-specific fields
+        if (request.getBenefits() != null) {
+            product.setBenefits(toJson(request.getBenefits()));
+        }
+        if (request.getWarrantyDays() != null) {
+            product.setWarrantyDays(request.getWarrantyDays());
+        }
+        product.setWorkflowSteps(toJson(request.getWorkflowSteps()));
+        product.setInputRequirements(toJson(request.getInputRequirements()));
+        product.setOutputFormats(toJson(request.getOutputFormats()));
+        product.setAiToolsUsed(toJson(request.getAiToolsUsed()));
 
         // Update category
         if (request.getCategoryId() != null) {
@@ -269,5 +291,21 @@ public class ProductServiceImpl implements ProductService {
     @Transactional(readOnly = true)
     public Page<ProductResponse> getPopularProducts(Pageable pageable) {
         return productRepository.findPopular(pageable).map(ProductResponse::fromEntitySummary);
+    }
+
+    // ==========================================
+    // Helpers
+    // ==========================================
+
+    private String toJson(List<String> list) {
+        if (list == null || list.isEmpty()) {
+            return null;
+        }
+        try {
+            return objectMapper.writeValueAsString(list);
+        } catch (JsonProcessingException e) {
+            log.error("Failed to serialize list to JSON", e);
+            return null;
+        }
     }
 }

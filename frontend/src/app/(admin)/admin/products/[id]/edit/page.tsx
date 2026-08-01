@@ -5,11 +5,19 @@ import { useRouter, useParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import productService, { type TagResponse, type ProductResponse } from "@/services/product.service";
+import DynamicListInput from "@/components/admin/DynamicListInput";
+import productService, { type TagResponse } from "@/services/product.service";
 import categoryService, { type CategoryResponse } from "@/services/category.service";
 import { PRODUCT_TYPE_LABELS, ACCESS_TYPE_LABELS } from "@/constants";
-import { ArrowLeft, Save } from "lucide-react";
+import {
+  ArrowLeft, Save, Layers, Upload, Download, Cpu,
+  CheckCircle, Shield, Sparkles,
+} from "lucide-react";
 import Link from "next/link";
+
+const inputClass = "bg-[oklch(0.18_0.02_280)] border-white/10 text-slate-200 placeholder:text-slate-500";
+const selectClass = "w-full h-10 rounded-lg border border-white/10 bg-[oklch(0.18_0.02_280)] text-slate-200 px-3 text-sm";
+const cardClass = "rounded-2xl border border-white/[0.06] bg-[oklch(0.15_0.025_280)] p-6 space-y-4";
 
 export default function EditProductPage() {
   const router = useRouter();
@@ -27,7 +35,7 @@ export default function EditProductPage() {
     slug: "",
     shortDescription: "",
     description: "",
-    productType: "CHATBOT",
+    productType: "WORKFLOW",
     accessType: "ONE_TIME_PURCHASE",
     categoryId: "",
     price: "0",
@@ -36,6 +44,13 @@ export default function EditProductPage() {
     demoVideoUrl: "",
     version: "",
     tagIds: [] as number[],
+    // Workflow fields
+    benefits: [] as string[],
+    warrantyDays: "15",
+    workflowSteps: [] as string[],
+    inputRequirements: [] as string[],
+    outputFormats: [] as string[],
+    aiToolsUsed: [] as string[],
   });
 
   useEffect(() => {
@@ -64,6 +79,13 @@ export default function EditProductPage() {
           demoVideoUrl: product.demoVideoUrl || "",
           version: product.version || "",
           tagIds: product.tags?.map((t) => t.id) || [],
+          // Load workflow fields
+          benefits: product.benefits || [],
+          warrantyDays: String(product.warrantyDays || 15),
+          workflowSteps: product.workflowSteps || [],
+          inputRequirements: product.inputRequirements || [],
+          outputFormats: product.outputFormats || [],
+          aiToolsUsed: product.aiToolsUsed || [],
         });
       } catch (err) {
         console.error("Failed to load product:", err);
@@ -75,7 +97,7 @@ export default function EditProductPage() {
     loadData();
   }, [productId]);
 
-  const updateField = (key: string, value: string | number | number[]) => {
+  const updateField = (key: string, value: unknown) => {
     setForm((prev) => ({ ...prev, [key]: value }));
   };
 
@@ -112,6 +134,13 @@ export default function EditProductPage() {
         demoVideoUrl: form.demoVideoUrl || undefined,
         version: form.version || undefined,
         tagIds: form.tagIds.length > 0 ? form.tagIds : [],
+        // Workflow fields
+        benefits: form.benefits.length > 0 ? form.benefits : [],
+        warrantyDays: parseInt(form.warrantyDays) || 15,
+        workflowSteps: form.workflowSteps.length > 0 ? form.workflowSteps : [],
+        inputRequirements: form.inputRequirements.length > 0 ? form.inputRequirements : [],
+        outputFormats: form.outputFormats.length > 0 ? form.outputFormats : [],
+        aiToolsUsed: form.aiToolsUsed.length > 0 ? form.aiToolsUsed : [],
       };
 
       await productService.adminUpdateProduct(productId, payload);
@@ -129,8 +158,8 @@ export default function EditProductPage() {
   if (loading) {
     return (
       <div className="max-w-4xl space-y-6">
-        <div className="h-8 w-48 bg-slate-200 dark:bg-slate-800 rounded animate-pulse" />
-        <div className="h-96 bg-slate-200 dark:bg-slate-800 rounded-2xl animate-pulse" />
+        <div className="h-8 w-48 bg-white/[0.05] rounded animate-pulse" />
+        <div className="h-96 bg-white/[0.05] rounded-2xl animate-pulse" />
       </div>
     );
   }
@@ -144,84 +173,83 @@ export default function EditProductPage() {
             <ArrowLeft className="h-4 w-4" /> Quay lại
           </Button>
         </Link>
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
+        <h1 className="text-2xl font-bold text-white">
           Chỉnh sửa sản phẩm
         </h1>
       </div>
 
       {error && (
-        <p className="text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 px-4 py-3 rounded-xl">
+        <p className="text-sm text-red-400 bg-red-900/20 px-4 py-3 rounded-xl border border-red-500/20">
           {error}
         </p>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Basic Info */}
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4">
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
-            Thông tin cơ bản
-          </h2>
+        <div className={cardClass}>
+          <h2 className="text-lg font-semibold text-white">Thông tin cơ bản</h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="md:col-span-2 space-y-2">
-              <Label className="text-slate-700 dark:text-slate-300">Tên sản phẩm *</Label>
+              <Label className="text-slate-300">Tên sản phẩm *</Label>
               <Input
                 value={form.name}
                 onChange={(e) => updateField("name", e.target.value)}
-                className="bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700"
+                className={inputClass}
               />
             </div>
 
             <div className="space-y-2">
-              <Label className="text-slate-700 dark:text-slate-300">Slug</Label>
+              <Label className="text-slate-300">Slug</Label>
               <Input
                 value={form.slug}
                 onChange={(e) => updateField("slug", e.target.value)}
-                className="bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 font-mono text-sm"
+                className={`${inputClass} font-mono text-sm`}
               />
             </div>
 
             <div className="space-y-2">
-              <Label className="text-slate-700 dark:text-slate-300">Phiên bản</Label>
+              <Label className="text-slate-300">Phiên bản</Label>
               <Input
                 value={form.version}
                 onChange={(e) => updateField("version", e.target.value)}
-                className="bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700"
+                className={inputClass}
               />
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label className="text-slate-700 dark:text-slate-300">Mô tả ngắn</Label>
+            <Label className="text-slate-300">Mô tả ngắn</Label>
             <Input
               value={form.shortDescription}
               onChange={(e) => updateField("shortDescription", e.target.value)}
-              className="bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700"
+              className={inputClass}
             />
           </div>
 
           <div className="space-y-2">
-            <Label className="text-slate-700 dark:text-slate-300">Mô tả chi tiết</Label>
+            <Label className="text-slate-300">Mô tả chi tiết</Label>
             <textarea
               value={form.description}
               onChange={(e) => updateField("description", e.target.value)}
               rows={6}
-              className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Mô tả đầy đủ về sản phẩm (hỗ trợ HTML)"
+              className="w-full rounded-lg border border-white/10 bg-[oklch(0.18_0.02_280)] text-slate-200 px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-violet-500 placeholder:text-slate-500"
             />
           </div>
         </div>
 
         {/* Classification */}
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4">
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Phân loại</h2>
+        <div className={cardClass}>
+          <h2 className="text-lg font-semibold text-white">Phân loại</h2>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="space-y-2">
-              <Label className="text-slate-700 dark:text-slate-300">Danh mục</Label>
+              <Label className="text-slate-300">Danh mục</Label>
               <select
                 value={form.categoryId}
                 onChange={(e) => updateField("categoryId", e.target.value)}
-                className="w-full h-10 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white px-3 text-sm"
+                className={selectClass}
               >
                 <option value="">Chọn danh mục</option>
                 {categories.map((cat) => (
@@ -231,11 +259,11 @@ export default function EditProductPage() {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-slate-700 dark:text-slate-300">Loại sản phẩm *</Label>
+              <Label className="text-slate-300">Loại sản phẩm *</Label>
               <select
                 value={form.productType}
                 onChange={(e) => updateField("productType", e.target.value)}
-                className="w-full h-10 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white px-3 text-sm"
+                className={selectClass}
               >
                 {Object.entries(PRODUCT_TYPE_LABELS).map(([key, label]) => (
                   <option key={key} value={key}>{label}</option>
@@ -244,11 +272,11 @@ export default function EditProductPage() {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-slate-700 dark:text-slate-300">Loại truy cập</Label>
+              <Label className="text-slate-300">Loại truy cập</Label>
               <select
                 value={form.accessType}
                 onChange={(e) => updateField("accessType", e.target.value)}
-                className="w-full h-10 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white px-3 text-sm"
+                className={selectClass}
               >
                 {Object.entries(ACCESS_TYPE_LABELS).map(([key, label]) => (
                   <option key={key} value={key}>{label}</option>
@@ -257,9 +285,10 @@ export default function EditProductPage() {
             </div>
           </div>
 
+          {/* Tags */}
           {tags.length > 0 && (
             <div className="space-y-2">
-              <Label className="text-slate-700 dark:text-slate-300">Tags</Label>
+              <Label className="text-slate-300">Tags</Label>
               <div className="flex flex-wrap gap-2">
                 {tags.map((tag) => (
                   <button
@@ -268,8 +297,8 @@ export default function EditProductPage() {
                     onClick={() => toggleTag(tag.id)}
                     className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors ${
                       form.tagIds.includes(tag.id)
-                        ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400"
-                        : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:border-slate-400"
+                        ? "border-violet-500 bg-violet-500/15 text-violet-300"
+                        : "border-white/10 bg-white/[0.03] text-slate-400 hover:border-white/20"
                     }`}
                   >
                     {tag.name}
@@ -281,64 +310,127 @@ export default function EditProductPage() {
         </div>
 
         {/* Pricing */}
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4">
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Giá</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className={cardClass}>
+          <h2 className="text-lg font-semibold text-white">Giá</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="space-y-2">
-              <Label className="text-slate-700 dark:text-slate-300">Giá gốc (VND)</Label>
+              <Label className="text-slate-300">Giá gốc (VND)</Label>
               <Input
                 type="number"
                 value={form.price}
                 onChange={(e) => updateField("price", e.target.value)}
-                className="bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700"
+                className={inputClass}
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-slate-700 dark:text-slate-300">Giá khuyến mãi (VND)</Label>
+              <Label className="text-slate-300">Giá khuyến mãi (VND)</Label>
               <Input
                 type="number"
                 value={form.salePrice}
                 onChange={(e) => updateField("salePrice", e.target.value)}
-                className="bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700"
+                placeholder="Để trống nếu không giảm giá"
+                className={inputClass}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-slate-300">Bảo hành (ngày)</Label>
+              <Input
+                type="number"
+                value={form.warrantyDays}
+                onChange={(e) => updateField("warrantyDays", e.target.value)}
+                className={inputClass}
               />
             </div>
           </div>
         </div>
 
         {/* Media */}
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4">
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Hình ảnh & Video</h2>
+        <div className={cardClass}>
+          <h2 className="text-lg font-semibold text-white">Hình ảnh & Video</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label className="text-slate-700 dark:text-slate-300">URL Thumbnail</Label>
+              <Label className="text-slate-300">URL Thumbnail</Label>
               <Input
                 value={form.thumbnailUrl}
                 onChange={(e) => updateField("thumbnailUrl", e.target.value)}
-                className="bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700"
+                className={inputClass}
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-slate-700 dark:text-slate-300">URL Video Demo</Label>
+              <Label className="text-slate-300">URL Video Demo</Label>
               <Input
                 value={form.demoVideoUrl}
                 onChange={(e) => updateField("demoVideoUrl", e.target.value)}
-                className="bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700"
+                className={inputClass}
               />
             </div>
+          </div>
+        </div>
+
+        {/* ========== WORKFLOW SECTION ========== */}
+        <div className={cardClass}>
+          <h2 className="text-lg font-semibold text-white flex items-center gap-2">
+            <Sparkles className="h-5 w-5 text-violet-400" />
+            Thông tin Workflow
+          </h2>
+          <p className="text-sm text-slate-500">
+            Thêm các thông tin chi tiết về workflow (hiển thị trên trang sản phẩm)
+          </p>
+
+          <div className="space-y-6 pt-2">
+            <DynamicListInput
+              label="Các bước sử dụng"
+              items={form.workflowSteps}
+              onChange={(items) => updateField("workflowSteps", items)}
+              placeholder="VD: Import workflow vào ComfyUI"
+              icon={<Layers className="h-4 w-4 text-cyan-400" />}
+            />
+
+            <DynamicListInput
+              label="Yêu cầu đầu vào (Input)"
+              items={form.inputRequirements}
+              onChange={(items) => updateField("inputRequirements", items)}
+              placeholder="VD: Ảnh người mẫu 1024x1024"
+              icon={<Upload className="h-4 w-4 text-blue-400" />}
+            />
+
+            <DynamicListInput
+              label="Kết quả đầu ra (Output)"
+              items={form.outputFormats}
+              onChange={(items) => updateField("outputFormats", items)}
+              placeholder="VD: 6 video MP4 highlight 1080x1920"
+              icon={<Download className="h-4 w-4 text-emerald-400" />}
+            />
+
+            <DynamicListInput
+              label="Công cụ AI sử dụng"
+              items={form.aiToolsUsed}
+              onChange={(items) => updateField("aiToolsUsed", items)}
+              placeholder="VD: ComfyUI, Stable Diffusion XL"
+              icon={<Cpu className="h-4 w-4 text-amber-400" />}
+            />
+
+            <DynamicListInput
+              label="Quyền lợi khách hàng (Benefits)"
+              items={form.benefits}
+              onChange={(items) => updateField("benefits", items)}
+              placeholder="VD: File gốc — tải về ngay sau khi mua"
+              icon={<CheckCircle className="h-4 w-4 text-emerald-400" />}
+            />
           </div>
         </div>
 
         {/* Actions */}
         <div className="flex items-center justify-end gap-3 pt-2">
           <Link href="/admin/products">
-            <Button type="button" variant="outline" className="rounded-xl">
+            <Button type="button" variant="outline" className="rounded-xl border-white/10 text-slate-300">
               Hủy
             </Button>
           </Link>
           <Button
             type="submit"
             disabled={saving}
-            className="gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white min-w-[120px]"
+            className="gap-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white min-w-[140px]"
           >
             <Save className="h-4 w-4" />
             {saving ? "Đang lưu..." : "Cập nhật"}

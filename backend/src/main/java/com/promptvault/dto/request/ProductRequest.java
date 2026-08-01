@@ -61,6 +61,14 @@ public class ProductRequest {
 
     private List<ResourceItem> resourceItems;
 
+    // Workflow-specific fields (JSON arrays stored as List<String>)
+    private List<String> benefits;
+    private Integer warrantyDays;
+    private List<String> workflowSteps;
+    private List<String> inputRequirements;
+    private List<String> outputFormats;
+    private List<String> aiToolsUsed;
+
     @Data
     @NoArgsConstructor
     @AllArgsConstructor

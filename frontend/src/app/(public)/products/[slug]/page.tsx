@@ -7,7 +7,9 @@ import Link from "next/link";
 import PublicLayout from "@/components/common/PublicLayout";
 import { Button } from "@/components/ui/button";
 import FavoriteButton from "@/components/product/FavoriteButton";
+import CheckoutModal from "@/components/checkout/CheckoutModal";
 import productService, { type ProductResponse } from "@/services/product.service";
+import api from "@/services/api";
 import { ACCESS_TYPE_LABELS, PRODUCT_TYPE_LABELS } from "@/constants";
 import { getMediaUrl, formatPrice } from "@/lib/media";
 import { useAuth } from "@/hooks/useAuth";
@@ -33,6 +35,14 @@ import {
   Share2,
   Sparkles,
   Flame,
+  Cpu,
+  Upload,
+  Video,
+  Image,
+  Layers,
+  Zap,
+  ArrowDown,
+  Monitor,
 } from "lucide-react";
 
 export default function ProductDetailPage() {
@@ -45,6 +55,8 @@ export default function ProductDetailPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(false);
   const [selectedMedia, setSelectedMedia] = useState(0);
+  const [showCheckout, setShowCheckout] = useState(false);
+  const [hasAccess, setHasAccess] = useState(false);
 
   // Urgency marketing — random values (stable per session)
   const urgency = useMemo(() => ({
@@ -58,19 +70,27 @@ export default function ProductDetailPage() {
       try {
         const data = await productService.getProductBySlug(slug);
         setProduct(data);
-      } catch (err) {
-        console.error("Failed to fetch product:", err);
+        // Check if user already owns this product
+        if (isAuthenticated && data?.id) {
+          try {
+            const res = await api.get(`/me/library/check/${data.id}`);
+            setHasAccess(res.data.hasAccess === true);
+          } catch {
+            // Not logged in or error — ignore
+          }
+        }
+      } catch {
         setError(true);
       } finally {
         setIsLoading(false);
       }
     };
     fetchProduct();
-  }, [slug]);
+  }, [slug, isAuthenticated]);
 
   const handleBuyNow = () => {
     if (!isAuthenticated) {
-      toast.info("Vui lòng đăng nhập để mua sản phẩm", {
+      toast.info("Vui lòng đăng nhập để mua sản phẩm!", {
         action: {
           label: "Đăng nhập",
           onClick: () => router.push(`/login?callbackUrl=/products/${slug}`),
@@ -78,7 +98,11 @@ export default function ProductDetailPage() {
       });
       return;
     }
-    toast.info("Tính năng đặt hàng đang phát triển");
+    if (hasAccess) {
+      router.push(`/account/library/${product?.id}`);
+      return;
+    }
+    setShowCheckout(true);
   };
 
   const handleCopyLink = () => {
@@ -121,12 +145,12 @@ export default function ProductDetailPage() {
   if (error || !product) {
     return (
       <PublicLayout>
-        <main className="flex-1 flex items-center justify-center py-20">
-          <div className="text-center space-y-4">
+        <main className="flex-1">
+          <div className="mx-auto max-w-7xl px-4 py-20 text-center">
             <div className="w-20 h-20 mx-auto rounded-full bg-white/[0.05] flex items-center justify-center">
-              <Package className="h-10 w-10 text-slate-500" />
+              <Package className="h-10 w-10 text-slate-600" />
             </div>
-            <h1 className="text-2xl font-bold text-white">
+            <h1 className="text-2xl font-bold text-white mt-5 mb-2">
               Không tìm thấy sản phẩm
             </h1>
             <p className="text-slate-400">
@@ -179,6 +203,16 @@ export default function ProductDetailPage() {
       ];
 
   const warrantyDays = product.warrantyDays || 15;
+
+  // Workflow data
+  const workflowSteps = product.workflowSteps || [];
+  const inputRequirements = product.inputRequirements || [];
+  const outputFormats = product.outputFormats || [];
+  const aiToolsUsed = product.aiToolsUsed || [];
+  const hasWorkflowData = workflowSteps.length > 0 || inputRequirements.length > 0;
+
+  // Step icon mapping
+  const stepIcons = [Upload, Layers, Cpu, Zap, Monitor, Download, CheckCircle, Star];
 
   return (
     <PublicLayout>
@@ -272,7 +306,110 @@ export default function ProductDetailPage() {
                 )}
               </div>
 
-              {/* ===== 3. BENEFITS CHECKLIST ===== */}
+              {/* ===== WORKFLOW STEPS TIMELINE ===== */}
+              {workflowSteps.length > 0 && (
+                <div className="rounded-2xl border border-white/[0.06] bg-[oklch(0.13_0.02_280)] p-6">
+                  <h2 className="text-lg font-bold text-white mb-6 flex items-center gap-2">
+                    <Layers className="h-5 w-5 text-cyan-400" />
+                    Cách sử dụng
+                  </h2>
+                  <div className="relative">
+                    {/* Vertical line */}
+                    <div className="absolute left-5 top-2 bottom-2 w-px bg-gradient-to-b from-cyan-500/50 via-violet-500/50 to-purple-500/50" />
+
+                    <div className="space-y-6">
+                      {workflowSteps.map((step, i) => {
+                        const Icon = stepIcons[i % stepIcons.length];
+                        return (
+                          <div key={i} className="relative flex items-start gap-4 group">
+                            {/* Step number circle */}
+                            <div className="relative z-10 w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500/20 to-violet-500/20 border border-cyan-500/30 flex items-center justify-center shrink-0 group-hover:from-cyan-500/30 group-hover:to-violet-500/30 transition-all">
+                              <Icon className="h-4.5 w-4.5 text-cyan-400" />
+                            </div>
+                            {/* Step content */}
+                            <div className="flex-1 pt-2">
+                              <div className="flex items-center gap-2 mb-1">
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-cyan-400/70">
+                                  Bước {i + 1}
+                                </span>
+                              </div>
+                              <p className="text-sm text-slate-300 leading-relaxed">{step}</p>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* ===== INPUT / OUTPUT SPECS ===== */}
+              {(inputRequirements.length > 0 || outputFormats.length > 0) && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {/* Input Card */}
+                  {inputRequirements.length > 0 && (
+                    <div className="rounded-2xl border border-white/[0.06] bg-[oklch(0.13_0.02_280)] p-5">
+                      <h3 className="text-sm font-bold text-white mb-4 flex items-center gap-2">
+                        <div className="w-8 h-8 rounded-lg bg-blue-500/15 flex items-center justify-center">
+                          <Upload className="h-4 w-4 text-blue-400" />
+                        </div>
+                        Đầu vào (Input)
+                      </h3>
+                      <ul className="space-y-2.5">
+                        {inputRequirements.map((req, i) => (
+                          <li key={i} className="flex items-start gap-2.5">
+                            <div className="w-1.5 h-1.5 rounded-full bg-blue-400 mt-2 shrink-0" />
+                            <span className="text-sm text-slate-400 leading-relaxed">{req}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {/* Output Card */}
+                  {outputFormats.length > 0 && (
+                    <div className="rounded-2xl border border-emerald-500/15 bg-gradient-to-br from-emerald-500/5 to-transparent p-5">
+                      <h3 className="text-sm font-bold text-white mb-4 flex items-center gap-2">
+                        <div className="w-8 h-8 rounded-lg bg-emerald-500/15 flex items-center justify-center">
+                          <Download className="h-4 w-4 text-emerald-400" />
+                        </div>
+                        Kết quả (Output)
+                      </h3>
+                      <ul className="space-y-2.5">
+                        {outputFormats.map((fmt, i) => (
+                          <li key={i} className="flex items-start gap-2.5">
+                            <CheckCircle className="h-4 w-4 text-emerald-400 mt-0.5 shrink-0" />
+                            <span className="text-sm text-slate-300 leading-relaxed">{fmt}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* ===== AI TOOLS USED ===== */}
+              {aiToolsUsed.length > 0 && (
+                <div className="rounded-2xl border border-white/[0.06] bg-[oklch(0.13_0.02_280)] p-6">
+                  <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                    <Cpu className="h-5 w-5 text-amber-400" />
+                    Công cụ AI sử dụng
+                  </h2>
+                  <div className="flex flex-wrap gap-2">
+                    {aiToolsUsed.map((tool, i) => (
+                      <span
+                        key={i}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-xl bg-gradient-to-r from-amber-500/10 to-orange-500/10 text-amber-300 border border-amber-500/15 hover:border-amber-500/30 transition-colors"
+                      >
+                        <Zap className="h-3.5 w-3.5" />
+                        {tool}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* ===== BENEFITS CHECKLIST ===== */}
               <div className="rounded-2xl border border-white/[0.06] bg-[oklch(0.13_0.02_280)] p-6">
                 <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
                   <Sparkles className="h-5 w-5 text-violet-400" />
@@ -303,7 +440,7 @@ export default function ProductDetailPage() {
                 </div>
               </div>
 
-              {/* ===== 2. VIDEO DEMO EMBED ===== */}
+              {/* ===== VIDEO DEMO EMBED ===== */}
               {youtubeId && (
                 <div className="rounded-2xl border border-white/[0.06] bg-[oklch(0.13_0.02_280)] p-6">
                   <h2 className="text-lg font-bold text-white mb-2 flex items-center gap-2">
@@ -347,7 +484,14 @@ export default function ProductDetailPage() {
                     {product.name}
                   </h1>
 
-                  {/* ===== 4. STATS BAR ===== */}
+                  {/* Short description */}
+                  {product.shortDescription && (
+                    <p className="text-sm text-slate-400 leading-relaxed">
+                      {product.shortDescription}
+                    </p>
+                  )}
+
+                  {/* ===== STATS BAR ===== */}
                   <div className="grid grid-cols-4 gap-1 rounded-xl bg-white/[0.03] border border-white/[0.04] p-3">
                     <div className="text-center space-y-1">
                       <Star className="h-4 w-4 mx-auto text-amber-400" />
@@ -407,7 +551,7 @@ export default function ProductDetailPage() {
                     )}
                   </div>
 
-                  {/* ===== 5. URGENCY MARKETING ===== */}
+                  {/* ===== URGENCY MARKETING ===== */}
                   {!isFree && (
                     <div className="rounded-xl bg-gradient-to-r from-amber-500/10 to-red-500/10 border border-amber-500/15 p-4 space-y-2">
                       <p className="flex items-center gap-2 text-sm text-amber-300">
@@ -429,22 +573,32 @@ export default function ProductDetailPage() {
                   )}
 
                   {/* ===== CTA BUTTONS ===== */}
-                  <Button
-                    onClick={handleBuyNow}
-                    className="w-full h-12 text-base font-semibold rounded-xl bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white shadow-lg shadow-violet-500/25 transition-all duration-200 hover:shadow-xl hover:shadow-violet-500/30 hover:scale-[1.02] active:scale-[0.98]"
-                  >
-                    {isFree ? (
-                      <>
-                        <Download className="mr-2 h-5 w-5" />
-                        Nhận miễn phí
-                      </>
-                    ) : (
-                      <>
-                        <ShoppingCart className="mr-2 h-5 w-5" />
-                        {isAuthenticated ? "Mua ngay" : "Đăng nhập để mua"}
-                      </>
-                    )}
-                  </Button>
+                  {hasAccess ? (
+                    <Button
+                      onClick={() => router.push(`/account/library/${product.id}`)}
+                      className="w-full h-12 text-base font-semibold rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white shadow-lg shadow-emerald-500/25 transition-all duration-200"
+                    >
+                      <CheckCircle className="mr-2 h-5 w-5" />
+                      Đã sở hữu — Xem thư viện
+                    </Button>
+                  ) : (
+                    <Button
+                      onClick={handleBuyNow}
+                      className="w-full h-12 text-base font-semibold rounded-xl bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white shadow-lg shadow-violet-500/25 transition-all duration-200 hover:shadow-xl hover:shadow-violet-500/30 hover:scale-[1.02] active:scale-[0.98]"
+                    >
+                      {isFree ? (
+                        <>
+                          <Download className="mr-2 h-5 w-5" />
+                          Nhận miễn phí
+                        </>
+                      ) : (
+                        <>
+                          <ShoppingCart className="mr-2 h-5 w-5" />
+                          {isAuthenticated ? "Mua ngay" : "Đăng nhập để mua"}
+                        </>
+                      )}
+                    </Button>
+                  )}
 
                   {/* Copy link */}
                   <button
@@ -456,7 +610,7 @@ export default function ProductDetailPage() {
                   </button>
                 </div>
 
-                {/* ===== 6. AUTHOR INFO ===== */}
+                {/* ===== AUTHOR INFO ===== */}
                 {product.createdByUsername && (
                   <div className="rounded-2xl border border-white/[0.06] bg-gradient-to-br from-violet-500/10 to-purple-500/10 p-5">
                     <div className="flex items-center gap-3">
@@ -473,7 +627,7 @@ export default function ProductDetailPage() {
                   </div>
                 )}
 
-                {/* ===== 7. TRUST BADGES ===== */}
+                {/* ===== TRUST BADGES ===== */}
                 <div className="rounded-2xl border border-white/[0.06] bg-[oklch(0.14_0.025_280)] p-5 space-y-4">
                   <div className="flex items-start gap-3">
                     <div className="w-9 h-9 rounded-lg bg-emerald-500/15 flex items-center justify-center shrink-0">
@@ -528,6 +682,14 @@ export default function ProductDetailPage() {
           </div>
         </div>
       </main>
+      {/* Checkout Modal */}
+      {product && (
+        <CheckoutModal
+          product={product}
+          isOpen={showCheckout}
+          onClose={() => setShowCheckout(false)}
+        />
+      )}
     </PublicLayout>
   );
 }

@@ -42,6 +42,22 @@ spring:
       max-file-size: 50MB
       max-request-size: 50MB
 
+  # ========================
+  # Mail Configuration
+  # ========================
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+        from: ${MAIL_USERNAME:noreply@promptvault.com}
+
 
 
 # ========================
@@ -107,3 +123,11 @@ vnpay:
   frontend-return-url: ${VNPAY_FRONTEND_RETURN_URL:http://localhost:3000/payment/result}
   api-url: ${VNPAY_API_URL:https://sandbox.vnpayment.vn/merchant_webapi/api/transaction}
 
+# ========================
+# ComfyUI Configuration
+# ========================
+comfyui:
+  base-url: ${COMFYUI_URL:http://localhost:8188}
+  output-dir: ${COMFYUI_OUTPUT_DIR:./comfyui-outputs}
+  poll-interval-ms: 2000
+  max-poll-attempts: 300
