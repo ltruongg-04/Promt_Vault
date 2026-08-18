@@ -5,6 +5,7 @@ import com.promptvault.entity.Product;
 import com.promptvault.entity.Review;
 import com.promptvault.entity.User;
 import com.promptvault.enums.ReviewStatus;
+import com.promptvault.exception.BusinessException;
 import com.promptvault.exception.ResourceNotFoundException;
 import com.promptvault.repository.ProductRepository;
 import com.promptvault.repository.ReviewRepository;
@@ -51,7 +52,7 @@ public class ReviewServiceImpl implements ReviewService {
 
         // Check duplicate
         if (reviewRepository.existsByUserIdAndProductId(userId, productId)) {
-            throw new IllegalStateException("Bạn đã đánh giá sản phẩm này rồi");
+            throw new BusinessException("Bạn đã đánh giá sản phẩm này rồi");
         }
 
         User user = userRepository.findById(userId)

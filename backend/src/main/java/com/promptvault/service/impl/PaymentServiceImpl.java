@@ -29,6 +29,7 @@ public class PaymentServiceImpl implements PaymentService {
     private final OrderRepository orderRepository;
     private final PaymentRepository paymentRepository;
     private final ProductAccessGrantService productAccessGrantService;
+    private final com.promptvault.service.EmailService emailService;
 
     @Override
     @Transactional
@@ -124,6 +125,22 @@ public class PaymentServiceImpl implements PaymentService {
                 // Grant product access via shared service
                 productAccessGrantService.grantProductAccess(order);
                 log.info("VNPay callback: Payment SUCCESS for order {}", orderCode);
+
+                // Send email notification to user asynchronously
+                try {
+                    String customerEmail = order.getUser().getEmail();
+                    String customerName = order.getUser().getProfile() != null && order.getUser().getProfile().getFullName() != null
+                            ? order.getUser().getProfile().getFullName()
+                            : order.getUser().getUsername();
+                    String productName = order.getItems() != null && !order.getItems().isEmpty()
+                            ? order.getItems().get(0).getProductName()
+                            : "Sản phẩm PromptVault";
+                    String totalAmountFormatted = String.format("%,d VND", order.getTotalAmount().longValue());
+
+                    emailService.sendOrderConfirmation(customerEmail, customerName, orderCode, productName, totalAmountFormatted);
+                } catch (Exception e) {
+                    log.error("Failed to trigger order confirmation email for order {}: {}", orderCode, e.getMessage());
+                }
             }
             return true;
         } else {

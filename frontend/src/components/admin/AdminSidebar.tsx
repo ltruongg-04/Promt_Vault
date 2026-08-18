@@ -34,16 +34,16 @@ export default function AdminSidebar() {
   return (
     <div className="flex flex-col h-full">
       {/* Logo */}
-      <div className="p-5 border-b border-slate-200 dark:border-slate-800">
+      <div className="p-5 border-b border-slate-800">
         <Link href="/admin" className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center shadow-md">
             <span className="text-white font-bold text-sm">P</span>
           </div>
           <div>
-            <span className="text-sm font-bold text-slate-900 dark:text-white">
+            <span className="text-sm font-bold text-white">
               {APP_NAME}
             </span>
-            <p className="text-[10px] text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+            <p className="text-[10px] text-slate-500 uppercase tracking-wider">
               Admin Panel
             </p>
           </div>
@@ -64,11 +64,11 @@ export default function AdminSidebar() {
               href={item.href}
               className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 ${
                 isActive
-                  ? "bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400 shadow-sm"
-                  : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
+                  ? "bg-blue-900/20 text-blue-400 shadow-sm"
+                  : "text-slate-400 hover:bg-slate-800 hover:text-white"
               }`}
             >
-              <span className={isActive ? "text-blue-600 dark:text-blue-400" : ""}>
+              <span className={isActive ? "text-blue-400" : ""}>
                 {iconMap[item.icon] || <Package className="h-4 w-4" />}
               </span>
               {item.label}
@@ -78,10 +78,10 @@ export default function AdminSidebar() {
       </nav>
 
       {/* Back to site */}
-      <div className="p-3 border-t border-slate-200 dark:border-slate-800">
+      <div className="p-3 border-t border-slate-800">
         <Link
           href="/"
-          className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors"
+          className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm text-slate-400 hover:bg-slate-800 hover:text-white transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />
           Về trang chủ

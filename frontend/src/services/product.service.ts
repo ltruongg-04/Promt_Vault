@@ -181,6 +181,44 @@ const productService = {
     const response: AxiosResponse<TagResponse[]> = await api.get("/public/tags");
     return response.data;
   },
+
+  // Reviews (public read + authenticated write)
+  getProductReviews: async (productId: number, page = 0, size = 5): Promise<PageResponse<ReviewResponse>> => {
+    const response: AxiosResponse<PageResponse<ReviewResponse>> = await api.get(
+      `/public/products/${productId}/reviews?page=${page}&size=${size}&sort=createdAt,desc`
+    );
+    return response.data;
+  },
+
+  createReview: async (productId: number, rating: number, comment: string): Promise<ReviewResponse> => {
+    const response: AxiosResponse<ReviewResponse> = await api.post(
+      `/me/products/${productId}/reviews`,
+      { rating, comment }
+    );
+    return response.data;
+  },
+
+  updateReview: async (reviewId: number, rating: number, comment: string): Promise<ReviewResponse> => {
+    const response: AxiosResponse<ReviewResponse> = await api.put(
+      `/me/reviews/${reviewId}`,
+      { rating, comment }
+    );
+    return response.data;
+  },
+
+  deleteReview: async (reviewId: number): Promise<void> => {
+    await api.delete(`/me/reviews/${reviewId}`);
+  },
 };
 
 export default productService;
+
+export interface ReviewResponse {
+  id: number;
+  userId: number;
+  username: string;
+  rating: number;
+  comment?: string;
+  status: string;
+  createdAt: string;
+}

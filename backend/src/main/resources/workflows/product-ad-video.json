@@ -1,29 +1,128 @@
 {
   "1": {
-    "class_type": "LoadImage",
+    "class_type": "CheckpointLoaderSimple",
     "inputs": {
-      "image": "product.png"
+      "ckpt_name": "v1-5-pruned-emaonly.safetensors"
     },
     "_meta": {
-      "title": "Load Product Image"
+      "title": "Load Checkpoint (SD1.5)"
     }
   },
   "2": {
     "class_type": "LoadImage",
     "inputs": {
-      "image": "model.png"
+      "image": "example.png"
     },
     "_meta": {
-      "title": "Load Model Image"
+      "title": "Load Product Image"
     }
   },
   "3": {
-    "class_type": "PreviewImage",
+    "class_type": "ImageScale",
     "inputs": {
-      "images": ["1", 0]
+      "image": ["2", 0],
+      "upscale_method": "bilinear",
+      "width": 512,
+      "height": 512,
+      "crop": "center"
     },
     "_meta": {
-      "title": "Preview Output"
+      "title": "Resize to 512x512"
+    }
+  },
+  "4": {
+    "class_type": "VAEEncode",
+    "inputs": {
+      "pixels": ["3", 0],
+      "vae": ["1", 2]
+    },
+    "_meta": {
+      "title": "VAE Encode"
+    }
+  },
+  "5": {
+    "class_type": "RepeatLatentBatch",
+    "inputs": {
+      "samples": ["4", 0],
+      "amount": 24
+    },
+    "_meta": {
+      "title": "Repeat 24 Frames"
+    }
+  },
+  "6": {
+    "class_type": "ADE_AnimateDiffLoaderGen1",
+    "inputs": {
+      "model": ["1", 0],
+      "model_name": "v3_sd15_mm.ckpt",
+      "beta_schedule": "sqrt_linear (AnimateDiff)"
+    },
+    "_meta": {
+      "title": "AnimateDiff Loader"
+    }
+  },
+  "7": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "fashion product showcase, elegant clothing on display, slow camera rotation, soft studio lighting, luxury white background, smooth gentle motion, professional advertisement video, high quality, 4k",
+      "clip": ["1", 1]
+    },
+    "_meta": {
+      "title": "Positive Prompt"
+    }
+  },
+  "8": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "ugly, blurry, low quality, distorted, deformed, flickering, jittery, watermark, text, logo, worst quality, jpeg artifacts",
+      "clip": ["1", 1]
+    },
+    "_meta": {
+      "title": "Negative Prompt"
+    }
+  },
+  "9": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": ["6", 0],
+      "positive": ["7", 0],
+      "negative": ["8", 0],
+      "latent_image": ["5", 0],
+      "seed": 42,
+      "control_after_generate": "randomize",
+      "steps": 20,
+      "cfg": 7.0,
+      "sampler_name": "euler_ancestral",
+      "scheduler": "normal",
+      "denoise": 0.80
+    },
+    "_meta": {
+      "title": "KSampler"
+    }
+  },
+  "10": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": ["9", 0],
+      "vae": ["1", 2]
+    },
+    "_meta": {
+      "title": "VAE Decode"
+    }
+  },
+  "11": {
+    "class_type": "VHS_VideoCombine",
+    "inputs": {
+      "images": ["10", 0],
+      "frame_rate": 8,
+      "loop_count": 0,
+      "filename_prefix": "product_ad",
+      "format": "video/h264-mp4",
+      "pingpong": false,
+      "save_output": true
+    },
+    "_meta": {
+      "title": "Save Video MP4"
     }
   }
 }

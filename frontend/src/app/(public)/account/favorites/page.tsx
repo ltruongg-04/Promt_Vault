@@ -8,7 +8,7 @@ import userService from "@/services/user.service";
 import type { ProductResponse } from "@/services/product.service";
 import type { PageResponse } from "@/services/product.service";
 import Link from "next/link";
-import { Heart, Settings, ChevronLeft, ChevronRight } from "lucide-react";
+import { Heart, Settings, ChevronLeft, ChevronRight, ShoppingBag, FolderOpen } from "lucide-react";
 
 export default function FavoritesPage() {
   const [products, setProducts] = useState<ProductResponse[]>([]);
@@ -38,18 +38,30 @@ export default function FavoritesPage() {
       <main className="flex-1">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-8">
           {/* Tabs */}
-          <div className="flex items-center gap-1 mb-8 border-b border-slate-200 dark:border-slate-800">
+          <div className="flex items-center gap-1 mb-8 border-b border-slate-200 dark:border-slate-800 overflow-x-auto">
             <Link
               href="/account/profile"
-              className="px-4 py-3 text-sm font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center gap-2"
+              className="px-4 py-3 text-sm font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center gap-2 whitespace-nowrap"
             >
               <Settings className="h-4 w-4" /> Thông tin cá nhân
             </Link>
             <Link
               href="/account/favorites"
-              className="px-4 py-3 text-sm font-medium border-b-2 border-red-500 text-red-600 flex items-center gap-2"
+              className="px-4 py-3 text-sm font-medium border-b-2 border-red-500 text-red-600 flex items-center gap-2 whitespace-nowrap"
             >
               <Heart className="h-4 w-4" /> Yêu thích
+            </Link>
+            <Link
+              href="/account/orders"
+              className="px-4 py-3 text-sm font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center gap-2 whitespace-nowrap"
+            >
+              <ShoppingBag className="h-4 w-4" /> Đơn hàng
+            </Link>
+            <Link
+              href="/account/library"
+              className="px-4 py-3 text-sm font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center gap-2 whitespace-nowrap"
+            >
+              <FolderOpen className="h-4 w-4" /> Thư viện
             </Link>
           </div>
 

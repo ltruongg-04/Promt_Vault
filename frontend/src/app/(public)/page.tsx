@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import PublicLayout from "@/components/common/PublicLayout";
 import ProductCard from "@/components/product/ProductCard";
 import { Button } from "@/components/ui/button";
 import productService, { type ProductResponse } from "@/services/product.service";
 import categoryService, { type CategoryResponse } from "@/services/category.service";
+import { toast } from "sonner";
 import {
   ArrowRight,
   Sparkles,
@@ -307,7 +308,10 @@ export default function HomePage() {
                     className="w-full h-11 pl-10 pr-4 text-sm rounded-xl border border-white/10 bg-white/5 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500/50"
                   />
                 </div>
-                <Button className="h-11 px-6 bg-white text-slate-900 hover:bg-slate-100 font-semibold rounded-xl shrink-0">
+                <Button
+                  className="h-11 px-6 bg-white text-slate-900 hover:bg-slate-100 font-semibold rounded-xl shrink-0"
+                  onClick={() => toast.info("Tính năng newsletter đang được phát triển, bạn sẽ sớm nhận được thông báo!")}
+                >
                   Đăng ký
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>

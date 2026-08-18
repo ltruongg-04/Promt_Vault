@@ -200,6 +200,7 @@ export interface PaginatedResponse<T> {
   number: number;
   first: boolean;
   last: boolean;
+  empty: boolean;
 }
 
 export interface ApiError {

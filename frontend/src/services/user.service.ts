@@ -25,9 +25,10 @@ export interface ProfileUpdateData {
 }
 
 const userService = {
-  // Profile
+  // Fix: Backend ProfileController chỉ expose GET /api/v1/me/profile/detail
+  // (không phải /me/profile) → sửa URL để tránh 500
   getProfile: async (): Promise<ProfileData> => {
-    const response: AxiosResponse<ProfileData> = await api.get("/me/profile");
+    const response: AxiosResponse<ProfileData> = await api.get("/me/profile/detail");
     return response.data;
   },
 

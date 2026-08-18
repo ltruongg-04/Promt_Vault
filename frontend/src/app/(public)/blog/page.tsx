@@ -6,7 +6,7 @@ import PublicLayout from "@/components/common/PublicLayout";
 import { Button } from "@/components/ui/button";
 import api from "@/services/api";
 import { getMediaUrl } from "@/lib/media";
-import { BookOpen, ChevronLeft, ChevronRight, Eye, Clock } from "lucide-react";
+import { BookOpen, ChevronLeft, ChevronRight, Eye, Clock, ArrowRight } from "lucide-react";
 
 interface Article {
   id: number;
@@ -112,6 +112,11 @@ export default function BlogPage() {
             <div className="text-center py-20">
               <BookOpen className="h-12 w-12 text-slate-300 dark:text-slate-600 mx-auto mb-4" />
               <p className="text-lg text-slate-500 dark:text-slate-400">Chưa có bài viết nào.</p>
+              <Link href="/">
+                <Button className="mt-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl gap-2">
+                  Về trang chủ <ArrowRight className="h-4 w-4" />
+                </Button>
+              </Link>
             </div>
           )}
         </div>

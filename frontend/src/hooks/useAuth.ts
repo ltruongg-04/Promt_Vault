@@ -63,7 +63,7 @@ export function useAuth() {
       clearAuth();
       setAuthCookie(false);
     }
-  }, [setUser, clearAuth, setLoading]);
+  }, [setUser, clearAuth]);
 
   /**
    * Đăng nhập.

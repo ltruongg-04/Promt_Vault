@@ -40,6 +40,10 @@ public class WorkflowJobServiceImpl implements WorkflowJobService {
     private final AccessControlService accessControlService;
     private final ObjectMapper objectMapper;
 
+    @org.springframework.context.annotation.Lazy
+    @org.springframework.beans.factory.annotation.Autowired
+    private WorkflowJobService self;
+
     @Override
     @Transactional
     public WorkflowJob createJob(Long userId, String templateName, Long productId,
@@ -105,7 +109,7 @@ public class WorkflowJobServiceImpl implements WorkflowJobService {
         log.info("Workflow job created: id={}, template={}, user={}", job.getId(), templateName, userId);
 
         // Process async
-        processJob(job.getId());
+        self.processJob(job.getId());
 
         return job;
     }
@@ -213,6 +217,12 @@ public class WorkflowJobServiceImpl implements WorkflowJobService {
 
     @Override
     @Transactional(readOnly = true)
+    public Page<WorkflowJob> getUserJobsByStatus(Long userId, WorkflowJobStatus status, Pageable pageable) {
+        return jobRepository.findByUserIdAndStatus(userId, status, pageable);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public WorkflowJob getJob(Long jobId, Long userId) {
         return jobRepository.findByIdAndUserId(jobId, userId)
                 .orElseThrow(() -> new ResourceNotFoundException("WorkflowJob", "id", jobId.toString()));
@@ -224,7 +234,7 @@ public class WorkflowJobServiceImpl implements WorkflowJobService {
         WorkflowJob job = getJob(jobId, userId);
         if (job.getStatus() == WorkflowJobStatus.QUEUED || job.getStatus() == WorkflowJobStatus.RUNNING) {
             job.setStatus(WorkflowJobStatus.CANCELLED);
-            job.setCompletedAt(LocalDateTime.now());
+            job.setCancelledAt(LocalDateTime.now());
             jobRepository.save(job);
             log.info("Workflow job {} cancelled by user {}", jobId, userId);
         }
@@ -256,20 +266,37 @@ public class WorkflowJobServiceImpl implements WorkflowJobService {
         // Find LoadImage nodes and inject filenames
         // Convention: node with title containing "product" gets productImage,
         //             node with title containing "model" gets modelImage
+        // Fix: thêm instanceof guard trước khi cast để tránh ClassCastException
+        //      khi workflow JSON có các node không đúng format expected
         for (Map.Entry<String, Object> entry : workflow.entrySet()) {
-            Map<String, Object> node = (Map<String, Object>) entry.getValue();
-            Map<String, Object> inputs = (Map<String, Object>) node.get("inputs");
-            Map<String, Object> meta = (Map<String, Object>) node.get("_meta");
+            Object rawNode = entry.getValue();
+            // Guard: chỉ xử lý nếu value thực sự là Map — tránh ClassCastException
+            if (!(rawNode instanceof Map)) continue;
 
-            if (inputs == null) continue;
+            @SuppressWarnings("unchecked")
+            Map<String, Object> node = (Map<String, Object>) rawNode;
 
-            String classType = (String) node.get("class_type");
-            String title = meta != null ? (String) meta.get("title") : "";
+            Object rawInputs = node.get("inputs");
+            if (!(rawInputs instanceof Map)) continue;
+            @SuppressWarnings("unchecked")
+            Map<String, Object> inputs = (Map<String, Object>) rawInputs;
+
+            Object rawMeta = node.get("_meta");
+            String title = "";
+            if (rawMeta instanceof Map) {
+                @SuppressWarnings("unchecked")
+                Map<String, Object> meta = (Map<String, Object>) rawMeta;
+                Object rawTitle = meta.get("title");
+                title = rawTitle instanceof String ? (String) rawTitle : "";
+            }
+
+            Object rawClassType = node.get("class_type");
+            String classType = rawClassType instanceof String ? (String) rawClassType : "";
 
             if ("LoadImage".equals(classType)) {
-                if (title != null && title.toLowerCase().contains("product") && productImage != null) {
+                if (title.toLowerCase().contains("product") && productImage != null) {
                     inputs.put("image", productImage);
-                } else if (title != null && title.toLowerCase().contains("model") && modelImage != null) {
+                } else if (title.toLowerCase().contains("model") && modelImage != null) {
                     inputs.put("image", modelImage);
                 } else if (productImage != null && !inputs.containsKey("image")) {
                     // Default: first LoadImage gets productImage

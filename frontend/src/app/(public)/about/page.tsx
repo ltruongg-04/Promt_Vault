@@ -1,4 +1,6 @@
+import Link from "next/link";
 import PublicLayout from "@/components/common/PublicLayout";
+import { Button } from "@/components/ui/button";
 import { APP_NAME } from "@/constants";
 import {
   Sparkles,
@@ -7,6 +9,7 @@ import {
   Heart,
   Zap,
   Globe,
+  ArrowRight,
 } from "lucide-react";
 
 export default function AboutPage() {
@@ -124,6 +127,39 @@ export default function AboutPage() {
                   Luôn duy trì thư viện tài nguyên miễn phí để AI không còn là đặc quyền của số ít.
                 </p>
               </div>
+            </div>
+          </div>
+        </section>
+
+        {/* CTA Section */}
+        <section className="py-20 bg-gradient-to-r from-[oklch(0.15_0.06_280)] via-[oklch(0.13_0.05_300)] to-[oklch(0.15_0.06_320)]">
+          <div className="mx-auto max-w-3xl px-4 text-center">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-violet-500/15 border border-violet-500/20 text-xs font-medium text-violet-300 mb-6">
+              <Sparkles className="h-3.5 w-3.5" />
+              Bắt đầu ngay hôm nay
+            </div>
+            <h2 className="text-3xl md:text-4xl font-extrabold text-white mb-4 leading-tight">
+              Sẵn sàng trải nghiệm{" "}
+              <span className="bg-gradient-to-r from-violet-400 to-purple-400 bg-clip-text text-transparent">
+                sức mạnh AI?
+              </span>
+            </h2>
+            <p className="text-slate-400 text-lg mb-10 max-w-xl mx-auto">
+              Khám phá hàng trăm công cụ AI, prompt miễn phí và workflow tự động được kiểm duyệt chất lượng.
+            </p>
+            <div className="flex items-center justify-center gap-4 flex-wrap">
+              <Link href="/products">
+                <Button className="h-12 px-8 bg-white text-slate-900 hover:bg-slate-100 font-semibold rounded-xl shadow-lg shadow-white/10 transition-all hover:scale-105">
+                  Khám phá sản phẩm
+                  <ArrowRight className="ml-2 h-5 w-5" />
+                </Button>
+              </Link>
+              <Link href="/prompts">
+                <Button variant="outline" className="h-12 px-8 border-white/20 text-white hover:bg-white/10 hover:border-white/30 rounded-xl font-medium">
+                  <Zap className="mr-2 h-5 w-5 text-amber-400" />
+                  Prompt miễn phí
+                </Button>
+              </Link>
             </div>
           </div>
         </section>

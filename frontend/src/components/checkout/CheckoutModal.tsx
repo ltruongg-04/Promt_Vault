@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { X, ShoppingCart, CreditCard, Shield, CheckCircle, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getMediaUrl, formatPrice } from "@/lib/media";
@@ -93,9 +94,11 @@ export default function CheckoutModal({ product, isOpen, onClose }: CheckoutModa
             {/* Thumbnail */}
             <div className="w-20 h-20 rounded-xl overflow-hidden bg-white/[0.05] shrink-0">
               {product.thumbnailUrl ? (
-                <img
-                  src={getMediaUrl(product.thumbnailUrl)}
+                <Image
+                  src={getMediaUrl(product.thumbnailUrl) || ""}
                   alt={product.name}
+                  width={80}
+                  height={80}
                   className="w-full h-full object-cover"
                 />
               ) : (

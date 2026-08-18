@@ -11,9 +11,10 @@ import categoryService, { type CategoryResponse } from "@/services/category.serv
 import { PRODUCT_TYPE_LABELS, ACCESS_TYPE_LABELS } from "@/constants";
 import {
   ArrowLeft, Save, Layers, Upload, Download, Cpu,
-  CheckCircle, Shield, Sparkles,
+  CheckCircle, Shield, Sparkles, Loader2, Package,
 } from "lucide-react";
 import Link from "next/link";
+import { toast } from "sonner";
 
 const inputClass = "bg-[oklch(0.18_0.02_280)] border-white/10 text-slate-200 placeholder:text-slate-500";
 const selectClass = "w-full h-10 rounded-lg border border-white/10 bg-[oklch(0.18_0.02_280)] text-slate-200 px-3 text-sm";
@@ -22,12 +23,12 @@ const cardClass = "rounded-2xl border border-white/[0.06] bg-[oklch(0.15_0.025_2
 export default function EditProductPage() {
   const router = useRouter();
   const params = useParams();
-  const productId = parseInt(params.id as string);
+  const productId = Number(params.id);
 
   const [categories, setCategories] = useState<CategoryResponse[]>([]);
   const [tags, setTags] = useState<TagResponse[]>([]);
-  const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
   const [form, setForm] = useState({
@@ -54,47 +55,52 @@ export default function EditProductPage() {
   });
 
   useEffect(() => {
-    const loadData = async () => {
+    if (!productId) return;
+
+    const fetchData = async () => {
+      setLoading(true);
       try {
-        const [product, cats, allTags] = await Promise.all([
-          productService.adminGetProduct(productId),
+        const [cats, tagList, product] = await Promise.all([
           categoryService.getAllCategories(),
           productService.getTags(),
+          productService.adminGetProduct(productId),
         ]);
 
         setCategories(cats);
-        setTags(allTags);
+        setTags(tagList);
 
-        setForm({
-          name: product.name,
-          slug: product.slug,
-          shortDescription: product.shortDescription || "",
-          description: product.description || "",
-          productType: product.productType,
-          accessType: product.accessType,
-          categoryId: product.categoryId ? String(product.categoryId) : "",
-          price: String(product.price),
-          salePrice: product.salePrice ? String(product.salePrice) : "",
-          thumbnailUrl: product.thumbnailUrl || "",
-          demoVideoUrl: product.demoVideoUrl || "",
-          version: product.version || "",
-          tagIds: product.tags?.map((t) => t.id) || [],
-          // Load workflow fields
-          benefits: product.benefits || [],
-          warrantyDays: String(product.warrantyDays || 15),
-          workflowSteps: product.workflowSteps || [],
-          inputRequirements: product.inputRequirements || [],
-          outputFormats: product.outputFormats || [],
-          aiToolsUsed: product.aiToolsUsed || [],
-        });
+        if (product) {
+          setForm({
+            name: product.name || "",
+            slug: product.slug || "",
+            shortDescription: product.shortDescription || "",
+            description: product.description || "",
+            productType: product.productType || "WORKFLOW",
+            accessType: product.accessType || "ONE_TIME_PURCHASE",
+            categoryId: product.categoryId ? String(product.categoryId) : "",
+            price: product.price !== undefined ? String(product.price) : "0",
+            salePrice: product.salePrice ? String(product.salePrice) : "",
+            thumbnailUrl: product.thumbnailUrl || "",
+            demoVideoUrl: product.demoVideoUrl || "",
+            version: product.version || "",
+            tagIds: product.tags ? product.tags.map((t) => t.id) : [],
+            benefits: product.benefits || [],
+            warrantyDays: product.warrantyDays ? String(product.warrantyDays) : "15",
+            workflowSteps: product.workflowSteps || [],
+            inputRequirements: product.inputRequirements || [],
+            outputFormats: product.outputFormats || [],
+            aiToolsUsed: product.aiToolsUsed || [],
+          });
+        }
       } catch (err) {
-        console.error("Failed to load product:", err);
-        setError("Không tìm thấy sản phẩm");
+        console.error("Error fetching product detail:", err);
+        setError("Không thể tải thông tin sản phẩm");
       } finally {
         setLoading(false);
       }
     };
-    loadData();
+
+    fetchData();
   }, [productId]);
 
   const updateField = (key: string, value: unknown) => {
@@ -127,29 +133,29 @@ export default function EditProductPage() {
         description: form.description || undefined,
         productType: form.productType,
         accessType: form.accessType,
-        categoryId: form.categoryId ? parseInt(form.categoryId) : null,
+        categoryId: form.categoryId ? parseInt(form.categoryId) : undefined,
         price: parseFloat(form.price) || 0,
-        salePrice: form.salePrice ? parseFloat(form.salePrice) : null,
+        salePrice: form.salePrice ? parseFloat(form.salePrice) : undefined,
         thumbnailUrl: form.thumbnailUrl || undefined,
         demoVideoUrl: form.demoVideoUrl || undefined,
         version: form.version || undefined,
-        tagIds: form.tagIds.length > 0 ? form.tagIds : [],
+        tagIds: form.tagIds.length > 0 ? form.tagIds : undefined,
         // Workflow fields
-        benefits: form.benefits.length > 0 ? form.benefits : [],
+        benefits: form.benefits.length > 0 ? form.benefits : undefined,
         warrantyDays: parseInt(form.warrantyDays) || 15,
-        workflowSteps: form.workflowSteps.length > 0 ? form.workflowSteps : [],
-        inputRequirements: form.inputRequirements.length > 0 ? form.inputRequirements : [],
-        outputFormats: form.outputFormats.length > 0 ? form.outputFormats : [],
-        aiToolsUsed: form.aiToolsUsed.length > 0 ? form.aiToolsUsed : [],
+        workflowSteps: form.workflowSteps.length > 0 ? form.workflowSteps : undefined,
+        inputRequirements: form.inputRequirements.length > 0 ? form.inputRequirements : undefined,
+        outputFormats: form.outputFormats.length > 0 ? form.outputFormats : undefined,
+        aiToolsUsed: form.aiToolsUsed.length > 0 ? form.aiToolsUsed : undefined,
       };
 
       await productService.adminUpdateProduct(productId, payload);
+      toast.success("Cập nhật sản phẩm thành công!");
       router.push("/admin/products");
     } catch (err: unknown) {
-      const message =
-        (err as { response?: { data?: { message?: string } } })?.response?.data
-          ?.message || "Có lỗi xảy ra khi cập nhật sản phẩm";
-      setError(message);
+      console.error(err);
+      const axiosErr = err as { response?: { data?: { message?: string } } };
+      setError(axiosErr.response?.data?.message || "Không thể cập nhật sản phẩm");
     } finally {
       setSaving(false);
     }
@@ -157,62 +163,76 @@ export default function EditProductPage() {
 
   if (loading) {
     return (
-      <div className="max-w-4xl space-y-6">
-        <div className="h-8 w-48 bg-white/[0.05] rounded animate-pulse" />
-        <div className="h-96 bg-white/[0.05] rounded-2xl animate-pulse" />
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <div className="text-center space-y-3">
+          <Loader2 className="h-8 w-8 animate-spin text-violet-500 mx-auto" />
+          <p className="text-sm text-slate-400">Đang tải thông tin sản phẩm...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error && !form.name) {
+    return (
+      <div className="text-center py-20 space-y-4">
+        <Package className="h-12 w-12 text-slate-600 mx-auto" />
+        <h1 className="text-xl font-bold text-white">{error}</h1>
+        <Link href="/admin/products">
+          <Button variant="outline" className="gap-2 border-white/10 text-slate-300">
+            <ArrowLeft className="h-4 w-4" /> Quay lại danh sách
+          </Button>
+        </Link>
       </div>
     );
   }
 
   return (
-    <div className="max-w-4xl space-y-6">
+    <div className="space-y-6 max-w-5xl mx-auto pb-12">
       {/* Header */}
-      <div className="flex items-center gap-3">
-        <Link href="/admin/products">
-          <Button variant="ghost" size="sm" className="rounded-xl gap-1 text-slate-500">
-            <ArrowLeft className="h-4 w-4" /> Quay lại
-          </Button>
-        </Link>
-        <h1 className="text-2xl font-bold text-white">
-          Chỉnh sửa sản phẩm
-        </h1>
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <Link href="/admin/products">
+            <Button variant="ghost" size="icon" className="text-slate-400 hover:text-white">
+              <ArrowLeft className="h-5 w-5" />
+            </Button>
+          </Link>
+          <div>
+            <h1 className="text-2xl font-bold text-white">Chỉnh sửa sản phẩm #{productId}</h1>
+            <p className="text-xs text-slate-400 mt-0.5">Cập nhật thông tin chi tiết sản phẩm</p>
+          </div>
+        </div>
       </div>
 
       {error && (
-        <p className="text-sm text-red-400 bg-red-900/20 px-4 py-3 rounded-xl border border-red-500/20">
+        <div className="rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-400">
           {error}
-        </p>
+        </div>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Basic Info */}
+        {/* 1. THÔNG TIN CƠ BẢN */}
         <div className={cardClass}>
-          <h2 className="text-lg font-semibold text-white">Thông tin cơ bản</h2>
+          <h2 className="text-base font-semibold text-white flex items-center gap-2">
+            <Sparkles className="h-4 w-4 text-violet-400" /> Thông tin cơ bản
+          </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="md:col-span-2 space-y-2">
+            <div className="space-y-2">
               <Label className="text-slate-300">Tên sản phẩm *</Label>
               <Input
                 value={form.name}
                 onChange={(e) => updateField("name", e.target.value)}
+                placeholder="VD: Workflow AI Tạo Video TikTok Tự Động"
                 className={inputClass}
+                required
               />
             </div>
-
             <div className="space-y-2">
-              <Label className="text-slate-300">Slug</Label>
+              <Label className="text-slate-300">Slug (URL)</Label>
               <Input
                 value={form.slug}
                 onChange={(e) => updateField("slug", e.target.value)}
-                className={`${inputClass} font-mono text-sm`}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label className="text-slate-300">Phiên bản</Label>
-              <Input
-                value={form.version}
-                onChange={(e) => updateField("version", e.target.value)}
+                placeholder="VD: workflow-ai-tao-video-tiktok (tự tạo từ tên nếu để trống)"
                 className={inputClass}
               />
             </div>
@@ -223,6 +243,7 @@ export default function EditProductPage() {
             <Input
               value={form.shortDescription}
               onChange={(e) => updateField("shortDescription", e.target.value)}
+              placeholder="Mô tả tóm tắt 1-2 câu hiển thị ở thẻ sản phẩm"
               className={inputClass}
             />
           </div>
@@ -232,18 +253,44 @@ export default function EditProductPage() {
             <textarea
               value={form.description}
               onChange={(e) => updateField("description", e.target.value)}
-              rows={6}
-              placeholder="Mô tả đầy đủ về sản phẩm (hỗ trợ HTML)"
-              className="w-full rounded-lg border border-white/10 bg-[oklch(0.18_0.02_280)] text-slate-200 px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-violet-500 placeholder:text-slate-500"
+              rows={5}
+              placeholder="Mô tả đầy đủ tính năng, thành phần..."
+              className={`w-full rounded-lg p-3 text-sm resize-y focus:outline-none focus:ring-1 focus:ring-violet-500 ${inputClass}`}
             />
           </div>
         </div>
 
-        {/* Classification */}
+        {/* 2. PHÂN LOẠI & GIÁ */}
         <div className={cardClass}>
-          <h2 className="text-lg font-semibold text-white">Phân loại</h2>
+          <h2 className="text-base font-semibold text-white">Phân loại & Giá</h2>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="space-y-2">
+              <Label className="text-slate-300">Loại sản phẩm</Label>
+              <select
+                value={form.productType}
+                onChange={(e) => updateField("productType", e.target.value)}
+                className={selectClass}
+              >
+                {Object.entries(PRODUCT_TYPE_LABELS).map(([k, v]) => (
+                  <option key={k} value={k}>{v}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-slate-300">Hình thức truy cập</Label>
+              <select
+                value={form.accessType}
+                onChange={(e) => updateField("accessType", e.target.value)}
+                className={selectClass}
+              >
+                {Object.entries(ACCESS_TYPE_LABELS).map(([k, v]) => (
+                  <option key={k} value={k}>{v}</option>
+                ))}
+              </select>
+            </div>
+
             <div className="space-y-2">
               <Label className="text-slate-300">Danh mục</Label>
               <select
@@ -251,74 +298,22 @@ export default function EditProductPage() {
                 onChange={(e) => updateField("categoryId", e.target.value)}
                 className={selectClass}
               >
-                <option value="">Chọn danh mục</option>
-                {categories.map((cat) => (
-                  <option key={cat.id} value={cat.id}>{cat.name}</option>
-                ))}
-              </select>
-            </div>
-
-            <div className="space-y-2">
-              <Label className="text-slate-300">Loại sản phẩm *</Label>
-              <select
-                value={form.productType}
-                onChange={(e) => updateField("productType", e.target.value)}
-                className={selectClass}
-              >
-                {Object.entries(PRODUCT_TYPE_LABELS).map(([key, label]) => (
-                  <option key={key} value={key}>{label}</option>
-                ))}
-              </select>
-            </div>
-
-            <div className="space-y-2">
-              <Label className="text-slate-300">Loại truy cập</Label>
-              <select
-                value={form.accessType}
-                onChange={(e) => updateField("accessType", e.target.value)}
-                className={selectClass}
-              >
-                {Object.entries(ACCESS_TYPE_LABELS).map(([key, label]) => (
-                  <option key={key} value={key}>{label}</option>
+                <option value="">-- Chọn danh mục --</option>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>{c.name}</option>
                 ))}
               </select>
             </div>
           </div>
 
-          {/* Tags */}
-          {tags.length > 0 && (
-            <div className="space-y-2">
-              <Label className="text-slate-300">Tags</Label>
-              <div className="flex flex-wrap gap-2">
-                {tags.map((tag) => (
-                  <button
-                    key={tag.id}
-                    type="button"
-                    onClick={() => toggleTag(tag.id)}
-                    className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors ${
-                      form.tagIds.includes(tag.id)
-                        ? "border-violet-500 bg-violet-500/15 text-violet-300"
-                        : "border-white/10 bg-white/[0.03] text-slate-400 hover:border-white/20"
-                    }`}
-                  >
-                    {tag.name}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Pricing */}
-        <div className={cardClass}>
-          <h2 className="text-lg font-semibold text-white">Giá</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
             <div className="space-y-2">
               <Label className="text-slate-300">Giá gốc (VND)</Label>
               <Input
                 type="number"
                 value={form.price}
                 onChange={(e) => updateField("price", e.target.value)}
+                placeholder="0"
                 className={inputClass}
               />
             </div>
@@ -333,107 +328,139 @@ export default function EditProductPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-slate-300">Bảo hành (ngày)</Label>
+              <Label className="text-slate-300">Thời gian bảo hành (ngày)</Label>
               <Input
                 type="number"
                 value={form.warrantyDays}
                 onChange={(e) => updateField("warrantyDays", e.target.value)}
+                placeholder="15"
                 className={inputClass}
               />
             </div>
           </div>
         </div>
 
-        {/* Media */}
+        {/* 3. MEDIA & PHIÊN BẢN */}
         <div className={cardClass}>
-          <h2 className="text-lg font-semibold text-white">Hình ảnh & Video</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <h2 className="text-base font-semibold text-white">Media & Link</h2>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="space-y-2">
               <Label className="text-slate-300">URL Thumbnail</Label>
               <Input
                 value={form.thumbnailUrl}
                 onChange={(e) => updateField("thumbnailUrl", e.target.value)}
+                placeholder="https://..."
                 className={inputClass}
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-slate-300">URL Video Demo</Label>
+              <Label className="text-slate-300">URL Video Demo (YouTube)</Label>
               <Input
                 value={form.demoVideoUrl}
                 onChange={(e) => updateField("demoVideoUrl", e.target.value)}
+                placeholder="https://youtube.com/watch?v=..."
+                className={inputClass}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-slate-300">Phiên bản</Label>
+              <Input
+                value={form.version}
+                onChange={(e) => updateField("version", e.target.value)}
+                placeholder="VD: 1.0.0"
                 className={inputClass}
               />
             </div>
           </div>
+
+          {/* Tags Checkbox */}
+          {tags.length > 0 && (
+            <div className="space-y-2 pt-2">
+              <Label className="text-slate-300">Tags</Label>
+              <div className="flex flex-wrap gap-2">
+                {tags.map((t) => {
+                  const selected = form.tagIds.includes(t.id);
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => toggleTag(t.id)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+                        selected
+                          ? "border-violet-500 bg-violet-500/20 text-violet-300"
+                          : "border-white/10 bg-white/[0.03] text-slate-400 hover:border-white/20"
+                      }`}
+                    >
+                      {t.name}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
 
-        {/* ========== WORKFLOW SECTION ========== */}
+        {/* 4. WORKFLOW / AI SPECIFIC FIELDS */}
         <div className={cardClass}>
-          <h2 className="text-lg font-semibold text-white flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-violet-400" />
-            Thông tin Workflow
+          <h2 className="text-base font-semibold text-white flex items-center gap-2">
+            <Layers className="h-4 w-4 text-cyan-400" /> Chi tiết Workflow AI
           </h2>
-          <p className="text-sm text-slate-500">
-            Thêm các thông tin chi tiết về workflow (hiển thị trên trang sản phẩm)
-          </p>
 
-          <div className="space-y-6 pt-2">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <DynamicListInput
-              label="Các bước sử dụng"
-              items={form.workflowSteps}
-              onChange={(items) => updateField("workflowSteps", items)}
-              placeholder="VD: Import workflow vào ComfyUI"
-              icon={<Layers className="h-4 w-4 text-cyan-400" />}
-            />
-
-            <DynamicListInput
-              label="Yêu cầu đầu vào (Input)"
-              items={form.inputRequirements}
-              onChange={(items) => updateField("inputRequirements", items)}
-              placeholder="VD: Ảnh người mẫu 1024x1024"
-              icon={<Upload className="h-4 w-4 text-blue-400" />}
-            />
-
-            <DynamicListInput
-              label="Kết quả đầu ra (Output)"
-              items={form.outputFormats}
-              onChange={(items) => updateField("outputFormats", items)}
-              placeholder="VD: 6 video MP4 highlight 1080x1920"
-              icon={<Download className="h-4 w-4 text-emerald-400" />}
-            />
-
-            <DynamicListInput
-              label="Công cụ AI sử dụng"
-              items={form.aiToolsUsed}
-              onChange={(items) => updateField("aiToolsUsed", items)}
-              placeholder="VD: ComfyUI, Stable Diffusion XL"
-              icon={<Cpu className="h-4 w-4 text-amber-400" />}
-            />
-
-            <DynamicListInput
-              label="Quyền lợi khách hàng (Benefits)"
+              label="Quyền lợi nhận được (Benefits)"
               items={form.benefits}
               onChange={(items) => updateField("benefits", items)}
-              placeholder="VD: File gốc — tải về ngay sau khi mua"
+              placeholder="VD: File workflow gốc JSON"
               icon={<CheckCircle className="h-4 w-4 text-emerald-400" />}
             />
+            <DynamicListInput
+              label="Các bước sử dụng (Workflow Steps)"
+              items={form.workflowSteps}
+              onChange={(items) => updateField("workflowSteps", items)}
+              placeholder="VD: Bước 1: Upload ảnh sản phẩm"
+              icon={<Layers className="h-4 w-4 text-cyan-400" />}
+            />
+            <DynamicListInput
+              label="Đầu vào yêu cầu (Input Requirements)"
+              items={form.inputRequirements}
+              onChange={(items) => updateField("inputRequirements", items)}
+              placeholder="VD: 1 Ảnh sản phẩm nền trắng (PNG)"
+              icon={<Upload className="h-4 w-4 text-blue-400" />}
+            />
+            <DynamicListInput
+              label="Kết quả nhận được (Output Formats)"
+              items={form.outputFormats}
+              onChange={(items) => updateField("outputFormats", items)}
+              placeholder="VD: Video MP4 1080x1920 (15 giây)"
+              icon={<Download className="h-4 w-4 text-emerald-400" />}
+            />
           </div>
+
+          <DynamicListInput
+            label="Công cụ AI sử dụng (AI Tools Used)"
+            items={form.aiToolsUsed}
+            onChange={(items) => updateField("aiToolsUsed", items)}
+            placeholder="VD: ComfyUI, FLUX.1, AnimateDiff"
+            icon={<Cpu className="h-4 w-4 text-amber-400" />}
+          />
         </div>
 
-        {/* Actions */}
-        <div className="flex items-center justify-end gap-3 pt-2">
+        {/* SUBMIT BUTTON */}
+        <div className="flex justify-end gap-3 pt-4">
           <Link href="/admin/products">
-            <Button type="button" variant="outline" className="rounded-xl border-white/10 text-slate-300">
+            <Button type="button" variant="outline" className="border-white/10 text-slate-300 hover:bg-white/[0.05]">
               Hủy
             </Button>
           </Link>
           <Button
             type="submit"
             disabled={saving}
-            className="gap-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white min-w-[140px]"
+            className="gap-2 bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white min-w-[140px]"
           >
-            <Save className="h-4 w-4" />
-            {saving ? "Đang lưu..." : "Cập nhật"}
+            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+            {saving ? "Đang lưu..." : "Lưu thay đổi"}
           </Button>
         </div>
       </form>

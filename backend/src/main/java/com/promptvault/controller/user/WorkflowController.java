@@ -55,14 +55,30 @@ public class WorkflowController {
 
     /**
      * Get user's workflow jobs.
+     * Fix: thêm optional ?status= filter để đồng bộ với frontend (workflow.service.ts)
      */
     @GetMapping("/jobs")
     public ResponseEntity<Page<Map<String, Object>>> getUserJobs(
             @AuthenticationPrincipal CustomUserDetails user,
+            @RequestParam(value = "status", required = false) String status,
             @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
 
-        Page<Map<String, Object>> jobs = workflowJobService.getUserJobs(user.getId(), pageable)
-                .map(this::mapJobToResponse);
+        Page<Map<String, Object>> jobs;
+        if (status != null && !status.isBlank() && !status.equals("ALL")) {
+            try {
+                com.promptvault.enums.WorkflowJobStatus jobStatus =
+                        com.promptvault.enums.WorkflowJobStatus.valueOf(status);
+                jobs = workflowJobService.getUserJobsByStatus(user.getId(), jobStatus, pageable)
+                        .map(this::mapJobToResponse);
+            } catch (IllegalArgumentException e) {
+                // Status không hợp lệ → trả toàn bộ thay vì 500
+                jobs = workflowJobService.getUserJobs(user.getId(), pageable)
+                        .map(this::mapJobToResponse);
+            }
+        } else {
+            jobs = workflowJobService.getUserJobs(user.getId(), pageable)
+                    .map(this::mapJobToResponse);
+        }
 
         return ResponseEntity.ok(jobs);
     }
@@ -157,9 +173,11 @@ public class WorkflowController {
         map.put("outputVideoUrl", job.getOutputVideoUrl());
         map.put("outputThumbnailUrl", job.getOutputThumbnailUrl());
         map.put("errorMessage", job.getErrorMessage());
-        map.put("startedAt", job.getStartedAt());
-        map.put("completedAt", job.getCompletedAt());
-        map.put("createdAt", job.getCreatedAt());
+        // Fix: Convert LocalDateTime → String (ISO-8601) rõ ràng
+        // tránh lỗi serialize khi Jackson config chưa có JavaTimeModule
+        map.put("startedAt", job.getStartedAt() != null ? job.getStartedAt().toString() : null);
+        map.put("completedAt", job.getCompletedAt() != null ? job.getCompletedAt().toString() : null);
+        map.put("createdAt", job.getCreatedAt() != null ? job.getCreatedAt().toString() : null);
         return map;
     }
 }

@@ -4,6 +4,7 @@ import { useEffect, useState, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
 import DOMPurify from "dompurify";
 import Link from "next/link";
+import NextImage from "next/image";
 import PublicLayout from "@/components/common/PublicLayout";
 import { Button } from "@/components/ui/button";
 import FavoriteButton from "@/components/product/FavoriteButton";
@@ -14,6 +15,7 @@ import { ACCESS_TYPE_LABELS, PRODUCT_TYPE_LABELS } from "@/constants";
 import { getMediaUrl, formatPrice } from "@/lib/media";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
+import ProductReviews from "@/components/product/ProductReviews";
 import {
   Star,
   Eye,
@@ -241,17 +243,21 @@ export default function ProductDetailPage() {
                         <Play className="h-16 w-16 text-white/60" />
                       </div>
                     ) : (
-                      <img
-                        src={getMediaUrl(product.media[selectedMedia]?.mediaUrl)}
+                      <NextImage
+                        src={getMediaUrl(product.media[selectedMedia]?.mediaUrl) || ""}
                         alt={product.name}
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        fill
+                        sizes="(max-width: 768px) 100vw, 60vw"
+                        className="object-cover transition-transform duration-500 group-hover:scale-105"
                       />
                     )
                   ) : product.thumbnailUrl ? (
-                    <img
-                      src={getMediaUrl(product.thumbnailUrl)}
+                    <NextImage
+                      src={getMediaUrl(product.thumbnailUrl) || ""}
                       alt={product.name}
-                      className="w-full h-full object-cover"
+                      fill
+                      sizes="(max-width: 768px) 100vw, 60vw"
+                      className="object-cover"
                     />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center">
@@ -295,9 +301,11 @@ export default function ProductDetailPage() {
                             : "border-white/10 hover:border-white/30"
                         }`}
                       >
-                        <img
-                          src={getMediaUrl(m.mediaUrl)}
+                        <NextImage
+                          src={getMediaUrl(m.mediaUrl) || ""}
                           alt=""
+                          width={80}
+                          height={56}
                           className="w-full h-full object-cover"
                         />
                       </button>
@@ -461,6 +469,14 @@ export default function ProductDetailPage() {
                   </div>
                 </div>
               )}
+
+              {/* ===== REVIEWS SECTION ===== */}
+              <ProductReviews
+                productId={product.id}
+                hasAccess={hasAccess}
+                initialRating={product.rating}
+                initialReviewCount={product.reviewCount}
+              />
             </div>
 
             {/* ==================== RIGHT COLUMN ==================== */}

@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import PublicLayout from "@/components/common/PublicLayout";
 import { Button } from "@/components/ui/button";
-import workflowService, { type WorkflowJob } from "@/services/workflow.service";
+import workflowService, { type WorkflowJob, resolveVideoUrl } from "@/services/workflow.service";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import {
@@ -27,17 +27,31 @@ export default function WorkflowRunnerPage() {
   const [currentJob, setCurrentJob] = useState<WorkflowJob | null>(null);
   const pollRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Cleanup previews on unmount
+  // Fix #1: Tách thành 3 effect riêng biệt:
+  // - pollRef cleanup chỉ chạy khi unmount (dependency array rỗng)
+  // - preview cleanup chạy đúng lúc tương ứng với từng preview
+  // Nếu gộp chung, mỗi lần preview thay đổi effect cleanup cũ chạy
+  // → clearInterval sớm khi polling vẫn đang cần thiết (memory leak + race condition)
+  useEffect(() => {
+    return () => {
+      if (pollRef.current) clearInterval(pollRef.current);
+    };
+  }, []);
+
   useEffect(() => {
     return () => {
       if (productPreview) URL.revokeObjectURL(productPreview);
-      if (modelPreview) URL.revokeObjectURL(modelPreview);
-      if (pollRef.current) clearInterval(pollRef.current);
     };
-  }, [productPreview, modelPreview]);
+  }, [productPreview]);
 
-  const handleFileSelect = (type: "product" | "model") => (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+  useEffect(() => {
+    return () => {
+      if (modelPreview) URL.revokeObjectURL(modelPreview);
+    };
+  }, [modelPreview]);
+
+  const handleFileSelect = (type: "product" | "model") => (e: React.ChangeEvent<HTMLInputElement> | { target: { files: FileList } }) => {
+    const file = (e.target as HTMLInputElement).files?.[0];
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
@@ -74,9 +88,21 @@ export default function WorkflowRunnerPage() {
     }
   };
 
-  // Poll job status
+  // Fix #4: Thêm MAX_POLL_DURATION để tránh polling vô hạn khi backend treo.
+  // Sau 10 phút mà job chưa xong, tự dừng và thông báo cho user.
+  const MAX_POLL_DURATION = 10 * 60 * 1000; // 10 phút
+
   const startPolling = useCallback((jobId: number) => {
+    const pollStartTime = Date.now();
+
     pollRef.current = setInterval(async () => {
+      // Kiểm tra timeout trước khi gọi API
+      if (Date.now() - pollStartTime > MAX_POLL_DURATION) {
+        if (pollRef.current) clearInterval(pollRef.current);
+        toast.error("Quá thời gian chờ (10 phút). Vui lòng kiểm tra lại trong Lịch sử.");
+        return;
+      }
+
       try {
         const job = await workflowService.getJob(jobId);
         setCurrentJob(job);
@@ -86,14 +112,14 @@ export default function WorkflowRunnerPage() {
           if (job.status === "COMPLETED") {
             toast.success("Video đã tạo xong!");
           } else if (job.status === "FAILED") {
-            toast.error("Tạo video thất bại: " + (job.errorMessage || "Unknown error"));
+            toast.error("Tạo video thất bại: " + (job.errorMessage || "Lỗi không xác định"));
           }
         }
       } catch {
-        // ignore polling errors
+        // Bỏ qua lỗi polling đơn lẻ, không dừng interval
       }
     }, 3000);
-  }, []);
+  }, [MAX_POLL_DURATION]);
 
   const handleSubmit = async () => {
     if (!isAuthenticated) {
@@ -125,6 +151,7 @@ export default function WorkflowRunnerPage() {
         errorMessage: null,
         startedAt: null,
         completedAt: null,
+        cancelledAt: null,
         createdAt: new Date().toISOString(),
       });
 
@@ -146,11 +173,7 @@ export default function WorkflowRunnerPage() {
     removeFile("model");
   };
 
-  const getVideoUrl = (url: string) => {
-    if (url.startsWith("http")) return url;
-    const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api/v1";
-    return baseUrl.replace("/api/v1", "") + url;
-  };
+  // Fix #8: Dùng resolveVideoUrl từ service thay vì duplicate logic ở đây
 
   return (
     <PublicLayout>
@@ -214,7 +237,7 @@ export default function WorkflowRunnerPage() {
           {/* Right: Job status / result */}
           <div className="space-y-6">
             {currentJob ? (
-              <JobStatusPanel job={currentJob} onReset={handleReset} getVideoUrl={getVideoUrl} />
+              <JobStatusPanel job={currentJob} onReset={handleReset} getVideoUrl={resolveVideoUrl} />
             ) : (
               <div className="rounded-2xl border border-white/[0.06] bg-white/[0.02] p-8 text-center">
                 <Video className="h-16 w-16 text-slate-700 mx-auto mb-4" />
@@ -234,9 +257,30 @@ function UploadZone({
   label, sublabel, required, preview, onFileSelect, onRemove, disabled,
 }: {
   label: string; sublabel: string; required?: boolean;
-  preview: string; onFileSelect: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  preview: string; onFileSelect: (e: React.ChangeEvent<HTMLInputElement> | { target: { files: FileList } }) => void;
   onRemove: () => void; disabled?: boolean;
 }) {
+  const [isDragging, setIsDragging] = useState(false);
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    if (!disabled) setIsDragging(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(false);
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(false);
+    if (disabled || !e.dataTransfer.files?.length) return;
+    
+    // Simulate input change event format
+    onFileSelect({ target: { files: e.dataTransfer.files } } as unknown as React.ChangeEvent<HTMLInputElement>);
+  };
+
   return (
     <div>
       <label className="block text-sm font-medium text-white mb-2">
@@ -255,10 +299,23 @@ function UploadZone({
           )}
         </div>
       ) : (
-        <label className={`flex flex-col items-center justify-center w-full h-40 rounded-xl border-2 border-dashed border-white/[0.08] bg-white/[0.02] transition-colors ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer hover:bg-white/[0.04] hover:border-violet-500/30"}`}>
-          <Upload className="h-8 w-8 text-slate-600 mb-2" />
-          <span className="text-sm text-slate-400 mb-1">Kéo thả hoặc click để chọn</span>
-          <span className="text-xs text-slate-600">{sublabel}</span>
+        <label 
+          className={`flex flex-col items-center justify-center w-full h-40 rounded-xl border-2 border-dashed transition-all duration-200 ${
+            disabled 
+              ? "opacity-50 cursor-not-allowed border-white/[0.08] bg-white/[0.02]" 
+              : isDragging
+                ? "border-violet-500 bg-violet-500/10 cursor-pointer"
+                : "border-white/[0.08] bg-white/[0.02] cursor-pointer hover:bg-white/[0.04] hover:border-violet-500/30"
+          }`}
+          onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave}
+          onDrop={handleDrop}
+        >
+          <Upload className={`h-8 w-8 mb-2 transition-colors ${isDragging ? "text-violet-400" : "text-slate-600"}`} />
+          <span className={`text-sm mb-1 font-medium ${isDragging ? "text-violet-300" : "text-slate-300"}`}>
+            {isDragging ? "Thả ảnh vào đây" : "Kéo thả hoặc click để chọn"}
+          </span>
+          <span className="text-xs text-slate-500">{sublabel}</span>
           <input type="file" accept="image/*" onChange={onFileSelect} className="hidden" disabled={disabled} />
         </label>
       )}

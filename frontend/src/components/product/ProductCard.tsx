@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { Star, Bookmark } from "lucide-react";
+import Image from "next/image";
+import { Star } from "lucide-react";
 import { PRODUCT_TYPE_LABELS } from "@/constants";
 import { getMediaUrl, formatPrice } from "@/lib/media";
 import type { ProductResponse } from "@/services/product.service";
+import FavoriteButton from "@/components/product/FavoriteButton";
 
 interface ProductCardProps {
   product: ProductResponse;
@@ -38,10 +40,12 @@ export default function ProductCard({ product }: ProductCardProps) {
         {/* Thumbnail */}
         <div className="relative aspect-[4/5] bg-gradient-to-br from-[oklch(0.12_0.02_280)] to-[oklch(0.18_0.03_300)] overflow-hidden">
           {product.thumbnailUrl ? (
-            <img
-              src={getMediaUrl(product.thumbnailUrl)}
+            <Image
+              src={getMediaUrl(product.thumbnailUrl) || ""}
               alt={product.name}
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              fill
+              sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
+              className="object-cover group-hover:scale-105 transition-transform duration-500"
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center">
@@ -84,16 +88,19 @@ export default function ProductCard({ product }: ProductCardProps) {
             </div>
           )}
 
-          {/* Bookmark button */}
-          <button
-            className="absolute bottom-3 right-3 w-8 h-8 rounded-lg bg-black/40 backdrop-blur-sm flex items-center justify-center text-white/70 hover:text-white hover:bg-black/60 transition-all opacity-0 group-hover:opacity-100"
+          {/* Favorite button */}
+          <div
+            className="absolute bottom-3 right-3 opacity-0 group-hover:opacity-100 transition-all"
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
             }}
           >
-            <Bookmark className="h-4 w-4" />
-          </button>
+            <FavoriteButton
+              productId={product.id}
+              className="w-8 h-8 rounded-lg bg-black/40 backdrop-blur-sm hover:bg-black/60"
+            />
+          </div>
         </div>
 
         {/* Content */}

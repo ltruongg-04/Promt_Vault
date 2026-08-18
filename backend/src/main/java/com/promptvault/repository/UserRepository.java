@@ -19,4 +19,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
     boolean existsByUsername(String username);
 
     Optional<User> findByEmailAndStatus(String email, UserStatus status);
+
+    org.springframework.data.domain.Page<User> findByUsernameContainingOrEmailContaining(
+            String usernameKeyword, String emailKeyword, org.springframework.data.domain.Pageable pageable);
 }

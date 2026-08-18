@@ -27,6 +27,18 @@ spring:
     open-in-view: false
 
   # ========================
+  # Jackson Configuration
+  # Fix: LocalDateTime và LocalDate bị serialize thành number array [2025,8,12]
+  # thay vì ISO string "2025-08-12" → gây lỗi 500 khi deserialize ở frontend
+  # ========================
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    deserialization:
+      fail-on-unknown-properties: false
+    default-property-inclusion: non_null
+
+  # ========================
   # Flyway Migration
   # ========================
   flyway:

@@ -24,6 +24,9 @@ public class EmailServiceImpl implements EmailService {
     @Value("${spring.mail.username:}")
     private String mailUsername;
 
+    @Value("${vnpay.frontend-return-url:http://localhost:3000}")
+    private String frontendBaseUrl;
+
     private boolean isMailConfigured() {
         return mailUsername != null && !mailUsername.isBlank();
     }
@@ -63,7 +66,7 @@ public class EmailServiceImpl implements EmailService {
                     
                     <!-- CTA -->
                     <div style="text-align: center; margin: 32px 0;">
-                        <a href="http://localhost:3000/account/library"
+                        <a href="%s/account/library"
                            style="display: inline-block; background: linear-gradient(135deg, #7c3aed, #a855f7); color: white; text-decoration: none; padding: 14px 32px; border-radius: 12px; font-weight: 600; font-size: 16px;">
                             📦 Xem Thư viện của tôi
                         </a>
@@ -77,11 +80,11 @@ public class EmailServiceImpl implements EmailService {
                 <!-- Footer -->
                 <div style="border-top: 1px solid rgba(255,255,255,0.06); padding: 20px 32px; text-align: center;">
                     <p style="color: #475569; font-size: 12px; margin: 0;">
-                        © 2024 PromptVault · Nền tảng tài nguyên AI hàng đầu Việt Nam
+                        © 2024-2026 PromptVault · Nền tảng tài nguyên AI hàng đầu Việt Nam
                     </p>
                 </div>
             </div>
-            """.formatted(customerName, orderCode, productName, totalAmount);
+            """.formatted(customerName, orderCode, productName, totalAmount, frontendBaseUrl);
 
         sendHtmlEmail(toEmail, subject, htmlContent);
     }
@@ -123,7 +126,7 @@ public class EmailServiceImpl implements EmailService {
                     </div>
                     
                     <div style="text-align: center; margin: 32px 0;">
-                        <a href="http://localhost:3000/products"
+                        <a href="%s/products"
                            style="display: inline-block; background: linear-gradient(135deg, #7c3aed, #a855f7); color: white; text-decoration: none; padding: 14px 32px; border-radius: 12px; font-weight: 600; font-size: 16px;">
                             🚀 Khám phá ngay
                         </a>
@@ -133,11 +136,11 @@ public class EmailServiceImpl implements EmailService {
                 <!-- Footer -->
                 <div style="border-top: 1px solid rgba(255,255,255,0.06); padding: 20px 32px; text-align: center;">
                     <p style="color: #475569; font-size: 12px; margin: 0;">
-                        © 2024 PromptVault · Nền tảng tài nguyên AI hàng đầu Việt Nam
+                        © 2024-2026 PromptVault · Nền tảng tài nguyên AI hàng đầu Việt Nam
                     </p>
                 </div>
             </div>
-            """.formatted(username);
+            """.formatted(username, frontendBaseUrl);
 
         sendHtmlEmail(toEmail, subject, htmlContent);
     }

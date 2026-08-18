@@ -4,7 +4,8 @@ import { useEffect, useState, useCallback } from "react";
 import api from "@/services/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { FileText, Plus, ChevronLeft, ChevronRight, Pencil, Trash2 } from "lucide-react";
+import { FileText, Plus, ChevronLeft, ChevronRight, Pencil, Trash2, Eye } from "lucide-react";
+import Link from "next/link";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 
@@ -136,6 +137,13 @@ export default function AdminArticlesPage() {
                 <td className="px-4 py-3 hidden md:table-cell text-slate-500">{a.viewCount}</td>
                 <td className="px-4 py-3 text-right">
                   <div className="flex gap-1 justify-end">
+                    {a.slug && a.status === "PUBLISHED" && (
+                      <Link href={`/blog/${a.slug}`} target="_blank">
+                        <Button size="sm" variant="ghost" className="h-8 w-8 p-0 text-slate-400 hover:text-emerald-600" title="Xem bài viết">
+                          <Eye className="h-4 w-4" />
+                        </Button>
+                      </Link>
+                    )}
                     <Button size="sm" variant="ghost" onClick={() => openEdit(a.id)} className="h-8 w-8 p-0 text-slate-400 hover:text-blue-600">
                       <Pencil className="h-4 w-4" />
                     </Button>

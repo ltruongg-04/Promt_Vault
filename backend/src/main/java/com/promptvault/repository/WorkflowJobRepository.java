@@ -15,6 +15,9 @@ public interface WorkflowJobRepository extends JpaRepository<WorkflowJob, Long> 
 
     Page<WorkflowJob> findByUserId(Long userId, Pageable pageable);
 
+    // Added to support ?status= filter from frontend — prevents 500 on GET /api/v1/workflows/jobs?status=COMPLETED
+    Page<WorkflowJob> findByUserIdAndStatus(Long userId, WorkflowJobStatus status, Pageable pageable);
+
     Optional<WorkflowJob> findByIdAndUserId(Long id, Long userId);
 
     List<WorkflowJob> findByStatus(WorkflowJobStatus status);

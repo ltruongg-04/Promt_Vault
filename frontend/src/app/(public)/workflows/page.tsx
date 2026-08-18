@@ -54,18 +54,26 @@ export default function WorkflowsPage() {
               Upload ảnh sản phẩm + ảnh người mẫu → AI tự động tạo video quảng cáo chuyên nghiệp trong vài phút
             </p>
 
-            {/* Server status */}
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/[0.08] text-sm">
-              {serverOnline === null ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-slate-500" />
-              ) : serverOnline ? (
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              ) : (
-                <span className="w-2 h-2 rounded-full bg-red-500" />
-              )}
-              <span className={serverOnline ? "text-emerald-400" : serverOnline === false ? "text-red-400" : "text-slate-500"}>
-                {serverOnline ? "AI Engine Online" : serverOnline === false ? "AI Engine Offline" : "Checking..."}
-              </span>
+            {/* Action Buttons & Status */}
+            <div className="flex items-center justify-center gap-4 flex-wrap">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/[0.08] text-sm">
+                {serverOnline === null ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-slate-500" />
+                ) : serverOnline ? (
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                ) : (
+                  <span className="w-2 h-2 rounded-full bg-red-500" />
+                )}
+                <span className={serverOnline ? "text-emerald-400" : serverOnline === false ? "text-red-400" : "text-slate-500"}>
+                  {serverOnline ? "AI Engine Online" : serverOnline === false ? "AI Engine Offline" : "Checking..."}
+                </span>
+              </div>
+              
+              <Link href="/workflows/history">
+                <Button variant="outline" className="h-8 gap-2 bg-white/5 hover:bg-white/10 text-slate-300 border-white/10 rounded-lg">
+                  <Clock className="h-3.5 w-3.5" /> Lịch sử của tôi
+                </Button>
+              </Link>
             </div>
           </div>
         </section>

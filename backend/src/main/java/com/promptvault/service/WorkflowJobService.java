@@ -27,6 +27,12 @@ public interface WorkflowJobService {
     Page<WorkflowJob> getUserJobs(Long userId, Pageable pageable);
 
     /**
+     * Get user's workflow jobs filtered by status.
+     * Added to support frontend ?status= filter param without causing 500.
+     */
+    Page<WorkflowJob> getUserJobsByStatus(Long userId, com.promptvault.enums.WorkflowJobStatus status, Pageable pageable);
+
+    /**
      * Get a specific job by ID and user.
      */
     WorkflowJob getJob(Long jobId, Long userId);

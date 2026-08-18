@@ -4,10 +4,10 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import PublicLayout from "@/components/common/PublicLayout";
 import { Button } from "@/components/ui/button";
-import workflowService, { type WorkflowJob } from "@/services/workflow.service";
+import workflowService, { type WorkflowJob, resolveVideoUrl } from "@/services/workflow.service";
 import {
   Video, Loader2, CheckCircle, XCircle, Clock,
-  ChevronLeft, ChevronRight, Play, Download, Cpu,
+  ChevronLeft, ChevronRight, Play, Download, Cpu, AlertTriangle, RotateCcw,
 } from "lucide-react";
 
 const STATUS_CONFIG: Record<string, { label: string; icon: React.ReactNode; className: string }> = {
@@ -27,18 +27,22 @@ const formatDate = (date: string) =>
 export default function WorkflowHistoryPage() {
   const [jobs, setJobs] = useState<WorkflowJob[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  // Fix #6: thêm error state để hiển thị thông báo lỗi thân thiện cho user
+  const [error, setError] = useState<string>("");
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
 
   useEffect(() => {
     const load = async () => {
       setIsLoading(true);
+      setError("");
       try {
         const data = await workflowService.getJobs(page);
         setJobs(data.content);
         setTotalPages(data.totalPages);
       } catch {
-        // ignore
+        // Fix #6: hiển thị lỗi cho user thay vì bỏ qua hoàn toàn
+        setError("Không thể tải lịch sử workflow. Vui lòng thử lại.");
       } finally {
         setIsLoading(false);
       }
@@ -46,11 +50,7 @@ export default function WorkflowHistoryPage() {
     load();
   }, [page]);
 
-  const getVideoUrl = (url: string) => {
-    if (url.startsWith("http")) return url;
-    const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api/v1";
-    return baseUrl.replace("/api/v1", "") + url;
-  };
+  // Fix #8: dùng resolveVideoUrl từ service thay vì duplicate logic ở đây
 
   return (
     <PublicLayout>
@@ -67,7 +67,20 @@ export default function WorkflowHistoryPage() {
           </Link>
         </div>
 
-        {isLoading ? (
+        {/* Fix #6: Hiển thị lỗi thân thiện khi API thất bại */}
+        {error ? (
+          <div className="flex flex-col items-center justify-center py-16 rounded-xl border border-red-500/20 bg-red-900/10">
+            <AlertTriangle className="h-8 w-8 text-red-400 mb-3" />
+            <p className="text-slate-300 text-sm mb-4">{error}</p>
+            <Button
+              onClick={() => setPage(0)}
+              variant="outline"
+              className="gap-2 border-white/10 text-slate-300 hover:bg-white/[0.05] text-sm"
+            >
+              <RotateCcw className="h-3.5 w-3.5" /> Thử lại
+            </Button>
+          </div>
+        ) : isLoading ? (
           <div className="flex justify-center py-16">
             <Loader2 className="h-8 w-8 animate-spin text-violet-500" />
           </div>
@@ -94,7 +107,7 @@ export default function WorkflowHistoryPage() {
                   <div className="w-16 h-16 rounded-lg bg-white/[0.04] flex items-center justify-center shrink-0">
                     {job.status === "COMPLETED" && job.outputVideoUrl ? (
                       <video
-                        src={getVideoUrl(job.outputVideoUrl)}
+                        src={resolveVideoUrl(job.outputVideoUrl)}
                         className="w-full h-full object-cover rounded-lg"
                         muted
                       />
@@ -125,7 +138,7 @@ export default function WorkflowHistoryPage() {
                   {/* Download */}
                   {job.status === "COMPLETED" && job.outputVideoUrl && (
                     <a
-                      href={getVideoUrl(job.outputVideoUrl)}
+                      href={resolveVideoUrl(job.outputVideoUrl)}
                       download
                       className="w-8 h-8 rounded-lg bg-emerald-500/15 flex items-center justify-center text-emerald-400 hover:bg-emerald-500/25 transition-colors"
                     >

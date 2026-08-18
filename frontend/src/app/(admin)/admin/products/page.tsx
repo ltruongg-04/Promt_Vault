@@ -251,6 +251,11 @@ export default function AdminProductsPage() {
                       {/* Actions */}
                       <td className="px-4 py-3 text-right">
                         <div className="flex items-center justify-end gap-1">
+                          <Link href={`/products/${product.slug}`} target="_blank">
+                            <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-slate-400 hover:text-emerald-600" title="Xem trang công khai">
+                              <Eye className="h-4 w-4" />
+                            </Button>
+                          </Link>
                           <Link href={`/admin/products/${product.id}/edit`}>
                             <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-slate-400 hover:text-blue-600">
                               <Pencil className="h-4 w-4" />
